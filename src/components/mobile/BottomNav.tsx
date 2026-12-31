@@ -7,7 +7,7 @@ import { AnimeBounceClick } from '../AnimeWrapper'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const tabs = [
-  { to: '/', label: 'Home', icon: LayoutDashboard, roles: ['super_admin','school_admin','teacher'] },
+  { to: '/dashboard', label: 'Home', icon: LayoutDashboard, roles: ['super_admin','school_admin','teacher'] },
   { to: '/students', label: 'Students', icon: Users, roles: ['super_admin','school_admin','teacher'] },
   { to: '/attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['super_admin','school_admin','teacher'] },
   { to: '/marks', label: 'Marks', icon: FileText, roles: ['super_admin','school_admin','teacher'] },
@@ -55,7 +55,7 @@ export default function BottomNav(){
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 pointer-events-none" aria-label="Primary navigation">
       <div ref={navRef} className="bottom-nav-glass mx-auto max-w-[480px] flex items-center justify-around px-2 pt-2 pointer-events-auto safe-bottom">
         {visibleTabs.map(item => {
-          const active = loc.pathname === item.to || (item.to !== '/' && loc.pathname.startsWith(item.to))
+          const active = loc.pathname === item.to || (item.to !== '/dashboard' && loc.pathname.startsWith(item.to))
           return (
             <AnimeBounceClick key={item.to} className="flex-1">
               <NavLink

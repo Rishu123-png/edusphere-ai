@@ -18,6 +18,11 @@ import { Link } from 'react-router-dom'
 import NeonGauge from '@/components/mobile/NeonGauge'
 import { AnimeEntrance } from '@/components/AnimeWrapper'
 import { motion } from 'framer-motion'
+import BlurText from '@/components/react-bits/BlurText'
+import CountUp from '@/components/react-bits/CountUp'
+import DotGrid from '@/components/react-bits/DotGrid'
+import Tilt from '@/components/landing/Tilt'
+import ShinyText from '@/components/react-bits/ShinyText'
 
 const dateKey = (daysAgo = 0) => new Date(Date.now() - daysAgo * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 const dayLabel = (daysAgo = 0) => new Date(Date.now() - daysAgo * 86400000).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' })
@@ -165,19 +170,19 @@ export default function DashboardPage(){
 
   const kpis = isAdmin
     ? [
-        { label: 'Total Students', value: counts.students.toLocaleString(), icon: Users, color: 'rgba(79,70,229,0.15)', iconColor: '#818cf8' },
+        { label: 'Total Students', value: counts.students.toLocaleString(), count: { to: counts.students, separator: ',' }, icon: Users, color: 'rgba(79,70,229,0.15)', iconColor: '#818cf8' },
         { label: 'Teachers Online', value: `${counts.teachersOnline}/${counts.teachers}`, icon: GraduationCap, color: 'rgba(34,197,94,0.12)', iconColor: '#22C55E' },
-        { label: "Today's Attendance", value: `${counts.present}%`, icon: CheckCircle2, color: 'rgba(34,211,238,0.1)', iconColor: '#22D3EE' },
-        { label: 'New Enrollments', value: counts.newEnrollments.toString(), icon: TrendingUp, color: 'rgba(245,158,11,0.12)', iconColor: '#F59E0B' },
-        { label: 'Late Today', value: counts.late.toString(), icon: Clock3, color: 'rgba(168,85,247,0.12)', iconColor: '#A855F7' },
+        { label: "Today's Attendance", value: `${counts.present}%`, count: { to: counts.present, decimals: 1, suffix: '%' }, icon: CheckCircle2, color: 'rgba(34,211,238,0.1)', iconColor: '#22D3EE' },
+        { label: 'New Enrollments', value: counts.newEnrollments.toString(), count: { to: counts.newEnrollments }, icon: TrendingUp, color: 'rgba(245,158,11,0.12)', iconColor: '#F59E0B' },
+        { label: 'Late Today', value: counts.late.toString(), count: { to: counts.late }, icon: Clock3, color: 'rgba(168,85,247,0.12)', iconColor: '#A855F7' },
         { label: 'At Risk', value: counts.atRisk.toString(), icon: AlertTriangle, color: 'rgba(239,68,68,0.12)', iconColor: '#EF4444' },
       ]
     : [
-        { label: 'My Students', value: counts.students.toLocaleString(), icon: Users, color: 'rgba(79,70,229,0.15)', iconColor: '#818cf8' },
+        { label: 'My Students', value: counts.students.toLocaleString(), count: { to: counts.students, separator: ',' }, icon: Users, color: 'rgba(79,70,229,0.15)', iconColor: '#818cf8' },
         { label: "Today's Attendance", value: `${counts.present}%`, icon: CheckCircle2, color: 'rgba(34,211,238,0.1)', iconColor: '#22D3EE' },
-        { label: 'Present Today', value: counts.presentCount.toString(), icon: GraduationCap, color: 'rgba(34,197,94,0.12)', iconColor: '#22C55E' },
+        { label: 'Present Today', value: counts.presentCount.toString(), count: { to: counts.presentCount }, icon: GraduationCap, color: 'rgba(34,197,94,0.12)', iconColor: '#22C55E' },
         { label: 'Late Today', value: counts.late.toString(), icon: Clock3, color: 'rgba(168,85,247,0.12)', iconColor: '#A855F7' },
-        { label: 'Absent Today', value: counts.absent.toString(), icon: AlertTriangle, color: 'rgba(239,68,68,0.12)', iconColor: '#EF4444' },
+        { label: 'Absent Today', value: counts.absent.toString(), count: { to: counts.absent }, icon: AlertTriangle, color: 'rgba(239,68,68,0.12)', iconColor: '#EF4444' },
         { label: 'At Risk', value: counts.atRisk.toString(), icon: TrendingUp, color: 'rgba(245,158,11,0.12)', iconColor: '#F59E0B' },
       ]
 
@@ -201,17 +206,22 @@ export default function DashboardPage(){
         {/* ===== HERO SECTION ===== */}
         <section className="card-premium overflow-hidden p-[1px]">
           <div className="relative overflow-hidden rounded-[20px] p-6" style={{background: 'linear-gradient(135deg, rgba(79,70,229,0.15), rgba(168,85,247,0.08), rgba(34,211,238,0.06))'}}>
-            {/* Glow orbs */}
+            {/* Glow orbs + React Bits interactive dot field */}
             <div className="absolute -right-12 -top-16 h-52 w-52 rounded-full blur-3xl pointer-events-none" style={{background: 'rgba(34,211,238,0.08)'}} />
             <div className="absolute -bottom-16 -left-10 h-44 w-44 rounded-full blur-3xl pointer-events-none" style={{background: 'rgba(168,85,247,0.1)'}} />
+            <div className="absolute inset-0 pointer-events-none opacity-40">
+              <DotGrid dotSize={2} gap={26} baseColor="#6366F1" activeColor="#22D3EE" proximity={110} fade={0.9} opacity={0.65} />
+            </div>
 
             <div className="relative z-10 flex flex-col md:flex-row gap-6">
               {/* Left: Welcome + Info */}
               <div className="flex-1 space-y-4">
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.15em] text-white/40 font-semibold mb-1">Dashboard</p>
-                  <h1 className="text-[26px] md:text-[32px] font-black leading-tight text-white">
-                    Welcome back,{' '}
+                  <div className="text-[12px] uppercase tracking-[0.15em] font-semibold mb-1">
+                    <ShinyText text="Dashboard" color="rgba(255,255,255,0.45)" shineColor="#22D3EE" speed={3.5} />
+                  </div>
+                  <h1 className="flex flex-wrap items-baseline gap-x-2 text-[26px] md:text-[32px] font-black leading-tight text-white">
+                    <BlurText text="Welcome back," delay={35} trigger="load" className="justify-start" />
                     <span className="text-gradient-ai">{school?.name || 'EduSphere'}</span>
                   </h1>
                 </div>
@@ -220,15 +230,15 @@ export default function DashboardPage(){
                 <div className="flex gap-4">
                   <div className="rounded-2xl border border-white/[0.06] p-3 flex-1" style={{background: 'rgba(255,255,255,0.03)'}}>
                     <div className="text-[9px] uppercase tracking-[0.13em] text-white/40">Present</div>
-                    <div className="mt-0.5 text-[22px] font-black text-brand-success">{counts.presentCount}</div>
+                    <div className="mt-0.5 text-[22px] font-black text-brand-success"><CountUp to={counts.presentCount} duration={0.9} /></div>
                   </div>
                   <div className="rounded-2xl border border-white/[0.06] p-3 flex-1" style={{background: 'rgba(255,255,255,0.03)'}}>
                     <div className="text-[9px] uppercase tracking-[0.13em] text-white/40">Absent</div>
-                    <div className="mt-0.5 text-[22px] font-black text-brand-error">{counts.absent}</div>
+                    <div className="mt-0.5 text-[22px] font-black text-brand-error"><CountUp to={counts.absent} duration={0.9} /></div>
                   </div>
                   <div className="rounded-2xl border border-white/[0.06] p-3 flex-1" style={{background: 'rgba(255,255,255,0.03)'}}>
                     <div className="text-[9px] uppercase tracking-[0.13em] text-white/40">Late</div>
-                    <div className="mt-0.5 text-[22px] font-black text-brand-warning">{counts.late}</div>
+                    <div className="mt-0.5 text-[22px] font-black text-brand-warning"><CountUp to={counts.late} duration={0.9} /></div>
                   </div>
                 </div>
 
@@ -279,7 +289,7 @@ export default function DashboardPage(){
             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-2" style={{background: k.color}}>
               <k.icon size={18} style={{color: k.iconColor}}/>
             </div>
-            <div className="text-[22px] font-black leading-none tracking-tight text-white">{k.value}</div>
+            <div className="text-[22px] font-black leading-none tracking-tight text-white">{'count' in k && k.count ? <CountUp {...k.count} duration={1.1} /> : k.value}</div>
             <div className="text-[11px] text-white/50 font-medium leading-tight mt-1">{k.label}</div>
           </motion.div>
         ))}
@@ -287,19 +297,20 @@ export default function DashboardPage(){
 
       <div className="hidden md:grid grid-cols-3 lg:grid-cols-6 gap-4">
         {kpis.map((k, i)=>(
+          <Tilt key={k.label} maxTilt={10} scale={1.03} glare radius={20} className="h-full">
           <motion.div
-            key={k.label}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="card-premium p-4"
+            className="card-premium h-full p-4"
           >
             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{background: k.color}}>
               <k.icon size={18} style={{color: k.iconColor}}/>
             </div>
-            <div className="text-[22px] font-black leading-none text-white">{k.value}</div>
+            <div className="text-[22px] font-black leading-none text-white">{'count' in k && k.count ? <CountUp {...k.count} duration={1.1} /> : k.value}</div>
             <div className="text-xs text-white/50 mt-1">{k.label}</div>
           </motion.div>
+          </Tilt>
         ))}
       </div>
 

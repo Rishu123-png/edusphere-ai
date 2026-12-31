@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 
 const nav = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['super_admin','school_admin','teacher'] },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['super_admin','school_admin','teacher'] },
   { to: '/students', label: 'Students', icon: Users, roles: ['super_admin','school_admin','teacher'] },
   { to: '/teachers', label: 'Teachers', icon: GraduationCap, roles: ['super_admin','school_admin'] },
   { to: '/attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['super_admin','school_admin','teacher'] },

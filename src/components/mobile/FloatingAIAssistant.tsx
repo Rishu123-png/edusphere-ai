@@ -41,7 +41,7 @@ const quickPrompts = [
 ]
 
 const PAGE_LABELS: Record<string, string> = {
-  '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/students': 'Students',
   '/teachers': 'Teachers',
   '/attendance': 'Attendance',

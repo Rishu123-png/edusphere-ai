@@ -97,7 +97,7 @@ export default function OnboardingPage(){
       await refreshProfile?.()
       toast.success(`School created! Code: ${code}`)
       setStep(2)
-      setTimeout(()=> navigate('/'), 1200)
+      setTimeout(()=> navigate('/dashboard'), 1200)
     } catch(error:any) {
       toast.error(getFriendlyError(error) || 'Could not create school')
     } finally { setLoading(false) }
@@ -215,7 +215,7 @@ export default function OnboardingPage(){
       await refreshProfile?.()
       toast.success(`Joined ${foundSchoolName}!`)
       setStep(2)
-      setTimeout(()=> navigate('/'), 1200)
+      setTimeout(()=> navigate('/dashboard'), 1200)
     } catch(error:any) {
       toast.error(getFriendlyError(error) || 'Could not join school')
     } finally { setLoading(false) }
@@ -287,7 +287,7 @@ export default function OnboardingPage(){
                 <Button variant="gradient" disabled={loading||!emailVerified} className="login-primary-button h-13 min-h-[52px] w-full rounded-full" onClick={joinSchool}>{loading?'Verifying invite…':<>Verify & Join <ArrowRight size={16} className="ml-2"/></>}</Button>
               </TabsContent>
               {!emailVerified&&<p className="mt-4 rounded-xl border border-rose-300/10 bg-rose-300/[.05] p-2.5 text-center text-[9px] text-rose-300">Email verification is required before school setup.</p>}
-            </Tabs> : <div className="onboarding-success py-6 text-center"><div className="verified-pop mx-auto grid h-24 w-24 place-items-center rounded-full border border-emerald-300/20 bg-emerald-300/[.07] text-emerald-300 shadow-[0_0_45px_rgba(52,211,153,.12)]"><CheckCircle2 size={46}/></div><h2 className="mt-5 text-[22px] font-black text-emerald-300">Connection verified</h2><p className="mx-auto mt-2 max-w-sm text-[11px] leading-relaxed text-slate-500">Your profile and school workspace are ready. You can now add classes, students and smart attendance.</p><Button variant="gradient" className="login-primary-button mt-6 h-12 rounded-full px-8" onClick={()=>navigate('/')}>Open Dashboard <ArrowRight size={16} className="ml-2"/></Button></div>}
+            </Tabs> : <div className="onboarding-success py-6 text-center"><div className="verified-pop mx-auto grid h-24 w-24 place-items-center rounded-full border border-emerald-300/20 bg-emerald-300/[.07] text-emerald-300 shadow-[0_0_45px_rgba(52,211,153,.12)]"><CheckCircle2 size={46}/></div><h2 className="mt-5 text-[22px] font-black text-emerald-300">Connection verified</h2><p className="mx-auto mt-2 max-w-sm text-[11px] leading-relaxed text-slate-500">Your profile and school workspace are ready. You can now add classes, students and smart attendance.</p><Button variant="gradient" className="login-primary-button mt-6 h-12 rounded-full px-8" onClick={()=>navigate('/dashboard')}>Open Dashboard <ArrowRight size={16} className="ml-2"/></Button></div>}
 
             <div className="mt-6 flex items-center justify-center gap-2 border-t border-white/[.06] pt-4 text-[8px] uppercase tracking-[.12em] text-slate-700"><ShieldCheck size={11}/> Firebase secured • Role-based access</div>
           </div>

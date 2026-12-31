@@ -4,6 +4,7 @@ import { sendEmailVerification } from 'firebase/auth'
 import { initOfflineAutoSync } from './lib/offlineSync'
 import { auth } from './lib/firebase'
 import Layout from './components/Layout'
+import HomePage from './pages/HomePage'
 import { useAuth } from './contexts/AuthContext'
 import { UserRole } from './types'
 import { Button } from './components/ui/button'
@@ -133,10 +134,11 @@ export default function App(){
     <>
       <ScrollToTop />
       <Routes>
+        <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<PageSuspense><AnimePageTransition><LoginPage/></AnimePageTransition></PageSuspense>} />
         <Route path="/onboarding" element={<RequireAuth><PageSuspense><AnimePageTransition><OnboardingPage/></AnimePageTransition></PageSuspense></RequireAuth>} />
         <Route element={<RequireAuth><Layout/></RequireAuth>}>
-          <Route path="/" element={<PageSuspense><DashboardPage/></PageSuspense>}/>
+          <Route path="/dashboard" element={<PageSuspense><DashboardPage/></PageSuspense>}/>
           <Route path="/students" element={<RequireAuth allow={['super_admin','school_admin','teacher']}><PageSuspense><StudentsPage/></PageSuspense></RequireAuth>}/>
           <Route path="/teachers" element={<RequireAuth allow={['super_admin','school_admin']}><PageSuspense><TeachersPage/></PageSuspense></RequireAuth>}/>
           <Route path="/attendance" element={<RequireAuth allow={['super_admin','school_admin','teacher']}><PageSuspense><AttendancePage/></PageSuspense></RequireAuth>}/>

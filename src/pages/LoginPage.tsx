@@ -8,6 +8,9 @@ import { toast } from 'sonner'
 import { getFriendlyError } from '@/lib/errors'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { motion } from 'framer-motion'
+import BlurText from '@/components/react-bits/BlurText'
+import ClickSpark from '@/components/react-bits/ClickSpark'
+import ShinyText from '@/components/react-bits/ShinyText'
 import { Eye, EyeOff, Lock, Mail, ShieldCheck, ScanFace, Fingerprint, Sparkles, CheckCircle2 } from 'lucide-react'
 
 function GoogleMark() {
@@ -39,7 +42,7 @@ export default function LoginPage() {
   }, [])
 
   if (user && !authLoading) {
-    return <Navigate to={profile?.schoolId ? '/' : '/onboarding'} replace />
+    return <Navigate to={profile?.schoolId ? '/dashboard' : '/onboarding'} replace />
   }
 
   const handleLogin = async (event: React.FormEvent) => {
@@ -49,7 +52,7 @@ export default function LoginPage() {
       await login(email, password)
       await refreshProfile?.().catch(() => {})
       toast.success('Login successful — welcome back!')
-      nav('/')
+      nav('/dashboard')
     } catch (error: any) {
       toast.error('Login failed. ' + (getFriendlyError(error) || 'Please check your email and password.'))
     } finally {
@@ -80,6 +83,7 @@ export default function LoginPage() {
   }
 
   return (
+    <ClickSpark sparkColor={['#22D3EE', '#A855F7']} sparkSize={7} sparkRadius={18} sparkCount={6} duration={400}>
     <div
       className="login-shell relative flex min-h-[100dvh] w-full flex-col items-center text-white"
       style={{
@@ -358,10 +362,12 @@ export default function LoginPage() {
                 </span>
               </div>
             </div>
-            <p className="mt-6 text-[10px] font-bold uppercase tracking-[.22em] text-[#22D3EE]/80">Intelligence for every classroom</p>
+            <div className="mt-6 text-[10px] font-bold uppercase tracking-[.22em]">
+              <ShinyText text="Intelligence for every classroom" color="#22D3EE" shineColor="#ffffff" speed={3} />
+            </div>
             <h1 className="mt-2 max-w-[480px] text-[52px] font-black leading-[0.96] tracking-[-.05em]">
-              Your school.<br />
-              <span className="text-gradient-primary">Smarter every day.</span>
+              <BlurText text="Your school." delay={50} trigger="load" className="justify-start" />
+              <span className="text-gradient-primary block">Smarter every day.</span>
             </h1>
             <p className="mt-4 max-w-[400px] text-[14px] leading-relaxed text-white/55">
               Attendance, performance and parent communication — connected through one secure AI workspace.
@@ -415,6 +421,7 @@ export default function LoginPage() {
       </div>
       </div>{/* /.login-inner */}
     </div>
+    </ClickSpark>
   )
 }
 

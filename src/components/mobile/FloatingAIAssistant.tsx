@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
+import { motion, useAnimationControls, useReducedMotion } from 'framer-motion'
 import {
   Brain,
   ChevronRight,
@@ -17,6 +17,7 @@ import {
 import { db } from '@/lib/firebase'
 import { ref, onValue } from 'firebase/database'
 import { useSchool } from '@/contexts/SchoolContext'
+import RobotMascot from './RobotMascot'
 import { todayIST } from '@/lib/rtdb'
 import { toast } from 'sonner'
 import {
@@ -30,7 +31,9 @@ import {
 } from '@/lib/gemini'
 
 type Tab = 'chat' | 'voice' | 'discover'
-type Emotion = 'happy' | 'thinking' | 'listening' | 'speaking' | 'curious' | 'idle' | 'wink'
+export type Emotion = 'happy' | 'thinking' | 'listening' | 'speaking' | 'curious' | 'idle' | 'wink' | 'panic'
+
+const BOT_W = 104
 
 const quickPrompts = [
   'Summarize today’s attendance',
@@ -108,49 +111,107 @@ export default function FloatingAIAssistant() {
   const idleTimerRef = useRef<number | null>(null)
   const emotionTimerRef = useRef<number | null>(null)
 
-  // ---- 4D tilt: follows the mouse on desktop, wanders randomly on touch ---
   const reduceMotion = useReducedMotion()
-  const tiltX = useMotionValue(0)
-  const tiltY = useMotionValue(0)
-  const rotateX = useSpring(tiltX, { stiffness: 140, damping: 16, mass: 0.6 })
-  const rotateY = useSpring(tiltY, { stiffness: 140, damping: 16, mass: 0.6 })
-
-  useEffect(() => {
-    if (reduceMotion) return
-    const coarse = window.matchMedia('(hover: none), (pointer: coarse)').matches
-    if (coarse) {
-      // Phone / touch: the mascot randomly re-orients itself every few seconds
-      const wander = () => {
-        tiltX.set((Math.random() - 0.5) * 36)
-        tiltY.set((Math.random() - 0.5) * 48)
-      }
-      wander()
-      const id = window.setInterval(wander, 2600)
-      return () => window.clearInterval(id)
-    }
-    // Desktop: the whole orb leans toward the cursor anywhere on screen
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return
-      tiltY.set((e.clientX / window.innerWidth - 0.5) * 32)
-      tiltX.set(-(e.clientY / window.innerHeight - 0.5) * 26)
-    }
-    const onLeave = () => {
-      tiltX.set(0)
-      tiltY.set(0)
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    document.documentElement.addEventListener('pointerleave', onLeave)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      document.documentElement.removeEventListener('pointerleave', onLeave)
-    }
-  }, [reduceMotion, tiltX, tiltY])
 
   const setEmotionTemp = useCallback((e: Emotion, ms = 1400) => {
     setEmotion(e)
     if (emotionTimerRef.current) window.clearTimeout(emotionTimerRef.current)
     emotionTimerRef.current = window.setTimeout(() => setEmotion('happy'), ms)
   }, [])
+
+  // ---- Walking robot: roams along the bottom, pauses, plays, and periodically
+  //      performs the hold-a-book wobble-almost-drop-catch routine -----------
+  const botControls = useAnimationControls()
+  const [homeX, setHomeX] = useState(() => Math.max(6, window.innerWidth - BOT_W - 16))
+  const [botMode, setBotMode] = useState<'idle' | 'walk' | 'hold'>('idle')
+  const [facing, setFacing] = useState<1 | -1>(1)
+  const [holdKey, setHoldKey] = useState(0)
+  const [hopping, setHopping] = useState(false)
+  const openRef = useRef(open)
+  const homeXRef = useRef(homeX)
+  const botXRef = useRef(homeX)
+  useEffect(() => { openRef.current = open }, [open])
+  useEffect(() => { homeXRef.current = homeX }, [homeX])
+
+  // Keep the parked position inside the viewport on resize
+  useEffect(() => {
+    const onResize = () => {
+      const maxX = Math.max(6, window.innerWidth - BOT_W - 6)
+      setHomeX(Math.max(6, window.innerWidth - BOT_W - 16))
+      if (botXRef.current > maxX) {
+        botXRef.current = maxX
+        botControls.set({ x: maxX })
+      }
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [botControls])
+
+  useEffect(() => {
+    if (reduceMotion) return
+    let cancelled = false
+    const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
+    const maxX = () => Math.max(6, window.innerWidth - BOT_W - 6)
+    const clampX = (x: number) => Math.min(Math.max(6, x), maxX())
+    const walkTo = async (target: number, speed = 110) => {
+      const from = botXRef.current
+      const t = clampX(target)
+      if (Math.abs(t - from) < 4) return
+      setFacing(t > from ? 1 : -1)
+      setBotMode('walk')
+      const dur = Math.abs(t - from) / speed
+      await botControls.start({ x: t, transition: { duration: dur, ease: 'linear' } })
+      if (cancelled) return
+      botXRef.current = t
+      setBotMode('idle')
+    }
+    const playHoldRoutine = async () => {
+      setBotMode('hold')
+      setHoldKey((k) => k + 1)
+      await sleep(1150)
+      if (cancelled) return
+      setEmotionTemp('panic', 800)
+      await sleep(1650)
+      if (cancelled) return
+      setEmotionTemp('happy', 900)
+      await sleep(950)
+      if (cancelled) return
+      setBotMode('idle')
+    }
+    const run = async () => {
+      await sleep(1000)
+      while (!cancelled) {
+        if (openRef.current) {
+          await walkTo(homeXRef.current, 320)
+          await sleep(1500)
+          continue
+        }
+        const span = maxX()
+        const target = Math.random() < 0.55
+          ? 6 + Math.random() * span
+          : botXRef.current + (Math.random() - 0.5) * Math.min(440, span)
+        await walkTo(target, 95 + Math.random() * 55)
+        if (cancelled) break
+        const roll = Math.random()
+        if (roll < 0.42) {
+          await playHoldRoutine()
+        } else if (roll < 0.62) {
+          setHopping(true)
+          await sleep(700)
+          if (cancelled) break
+          setHopping(false)
+          await sleep(800)
+        } else {
+          await sleep(1400 + Math.random() * 2200)
+        }
+      }
+    }
+    run()
+    return () => {
+      cancelled = true
+      botControls.stop()
+    }
+  }, [reduceMotion, botControls, setEmotionTemp])
 
   // ---- Live data subscriptions ---------------------------------------------
   useEffect(() => {
@@ -469,7 +530,7 @@ export default function FloatingAIAssistant() {
   // ---- Eye tracking ("sees everything") ------------------------------------
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
-      const orb = document.getElementById('ai-orb')
+      const orb = document.getElementById('ai-bot')
       if (!orb) return
       const r = orb.getBoundingClientRect()
       const cx = r.left + r.width / 2
@@ -551,147 +612,65 @@ export default function FloatingAIAssistant() {
 
   return (
     <>
-      {/* Whisper bubble */}
-      {showWhisper && whisper && !open && (
-        <button
-          onClick={whisperTap}
-          className="ai-whisper fixed bottom-[150px] right-4 z-40 max-w-[260px] rounded-2xl rounded-br-md border border-cyan-300/30 bg-zinc-900/95 px-4 py-3 text-left text-[12.5px] font-medium text-white shadow-2xl backdrop-blur-xl animate-[ai-pop_.3s_ease-out] md:bottom-[160px]"
-        >
-          <span className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-cyan-300">
-            <Sparkles size={11} /> EduSphere AI
-          </span>
-          {whisper}
-          <span className="mt-1 flex items-center gap-1 text-[10px] text-cyan-200/80">
-            Tap to open <ChevronRight size={12} />
-          </span>
-        </button>
-      )}
-
-      {/* Floating mascot orb — cute 3D neural face */}
-      <div id="ai-orb" className="ai-orb-floatwrap fixed bottom-[96px] right-4 z-40 md:bottom-[28px]" style={{ perspective: 700 }}>
-      <motion.button
-        onClick={() => {
-          setOpen((o) => !o)
-          setShowWhisper(false)
-          setEmotionTemp('happy', 1200)
-        }}
-        onMouseEnter={() => setEmotionTemp('curious', 1200)}
-        aria-label="Open AI assistant"
-        className="ai-orb group relative grid h-[70px] w-[70px] place-items-center rounded-full outline-none"
-        style={{ rotateX, rotateY, transformPerspective: 650, transformStyle: 'preserve-3d' }}
-        whileTap={{ scale: 0.92 }}
+      {/* Walking robot mascot — roams the screen bottom; tap to open chat */}
+      <motion.div
+        id="ai-bot"
+        initial={{ x: homeX }}
+        animate={botControls}
+        className="fixed bottom-[76px] left-0 z-40 md:bottom-[12px]"
+        style={{ width: BOT_W }}
       >
-        <span aria-hidden="true" className="pointer-events-none absolute -inset-[18px]" style={{ transform: 'translateZ(-38px)' }}>
-          <span className="ai-orb-aura" style={{ inset: 0 }} />
-        </span>
-        <span aria-hidden="true" className="pointer-events-none absolute -inset-[8px]" style={{ transform: 'translateZ(14px)' }}>
-          <span className="ai-orb-ring" style={{ inset: 0 }} />
-        </span>
-        <span aria-hidden="true" className="pointer-events-none absolute -inset-[14px]" style={{ transform: 'translateZ(-12px) rotateX(58deg)' }}>
-          <span className="ai-orb-ring-2" style={{ inset: 0 }} />
-        </span>
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: 'translateZ(46px)' }}>
-          <span className="ai-orb-satellite" />
-        </span>
+        {/* Whisper bubble (travels with the robot) */}
+        {showWhisper && whisper && !open && (
+          <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2">
+            <button
+              onClick={whisperTap}
+              className="ai-whisper pointer-events-auto block w-[230px] max-w-[72vw] rounded-2xl rounded-br-md border border-cyan-300/30 bg-zinc-900/95 px-4 py-3 text-left text-[12.5px] font-medium text-white shadow-2xl backdrop-blur-xl"
+            >
+              <span className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-cyan-300">
+                <Sparkles size={11} /> EduSphere AI
+              </span>
+              {whisper}
+              <span className="mt-1 flex items-center gap-1 text-[10px] text-cyan-200/80">
+                Tap to open <ChevronRight size={12} />
+              </span>
+            </button>
+          </span>
+        )}
 
-        <span className="pointer-events-none absolute inset-0 grid place-items-center" style={{ transform: 'translateZ(26px)', transformStyle: 'preserve-3d' }}>
-        <span className={`ai-orb-core emotion-${emotion}`}>
-          {/* Gold ear panels */}
-          <span className="ai-orb-ear left" />
-          <span className="ai-orb-ear right" />
-          {/* Lens flares beside ears */}
-          <span className="ai-orb-flare left"><span className="flare-h"/><span className="flare-v"/><span className="flare-star"/></span>
-          <span className="ai-orb-flare right"><span className="flare-h"/><span className="flare-v"/><span className="flare-star"/></span>
-
-          {/* SVG face */}
-          <svg className="ai-face" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="aiIrisGrad" cx="40%" cy="40%" r="60%">
-                <stop offset="0%" stopColor="#67e8f9" />
-                <stop offset="55%" stopColor="#22d3ee" />
-                <stop offset="100%" stopColor="#4f46e5" />
-              </radialGradient>
-              <radialGradient id="aiCheek" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(244,114,182,0.55)" />
-                <stop offset="100%" stopColor="rgba(244,114,182,0)" />
-              </radialGradient>
-            </defs>
-
-            {/* Eyebrows — shape shifts per emotion */}
-            {(() => {
-              const brow = {
-                happy:   { l: 'M26,36 Q31,31 36,35', r: 'M64,35 Q69,31 74,36' },
-                thinking:{ l: 'M27,36 Q31,31 37,32', r: 'M63,33 Q69,31 73,37' },
-                curious: { l: 'M27,38 Q32,30 36,33', r: 'M64,33 Q69,31 73,35' },
-                listening:{l: 'M27,35 Q32,31 37,33', r: 'M63,33 Q68,31 73,35' },
-                speaking:{ l: 'M27,36 Q31,32 37,35', r: 'M63,35 Q69,32 73,36' },
-                idle:    { l: 'M27,36 Q32,33 36,36', r: 'M64,36 Q69,33 73,36' },
-                wink:    { l: 'M27,38 Q32,30 36,34', r: 'M63,33 Q69,31 73,38' },
-              }[emotion] || { l: 'M27,36 Q32,33 36,36', r: 'M64,36 Q69,33 73,36' }
-              return (
-                <>
-                  <path className="ai-brow left" d={brow.l} />
-                  <path className="ai-brow right" d={brow.r} />
-                </>
-              )
-            })()}
-
-            {/* Cheeks */}
-            <circle cx="26" cy="60" r="6" fill="url(#aiCheek)" />
-            <circle cx="74" cy="60" r="6" fill="url(#aiCheek)" />
-
-            {/* Left eye */}
-            <g className={`ai-eye-blink left ${blinkNow ? 'ai-blink-now' : ''}`} style={{ transformOrigin: '33px 49px' }}>
-              <ellipse className="ai-eye-sclera" cx="33" cy="49" rx="9" ry="10" />
-              <circle className="ai-eye-ring" cx="33" cy="49" r="8" />
-              <g style={{ transform: `translate(${pupil.x * 0.6}px, ${pupil.y * 0.6}px)` }}>
-                <circle className="ai-iris-inner" cx="33" cy="49" r="5.5" />
-                <circle className="ai-pupil" cx="33" cy="49" r="3.2" />
-                <circle className="ai-pupil-glow" cx="31.5" cy="47" r="1.4" />
-              </g>
-            </g>
-
-            {/* Right eye */}
-            <g className={`ai-eye-blink right ${blinkNow ? 'ai-blink-now' : ''}`} style={{ transformOrigin: '67px 49px' }}>
-              <ellipse className="ai-eye-sclera" cx="67" cy="49" rx="9" ry="10" />
-              <circle className="ai-eye-ring" cx="67" cy="49" r="8" />
-              {emotion === 'wink' ? (
-                <path d="M59,49 Q67,45 75,49" stroke="#0b0f1a" strokeWidth="2" fill="none" strokeLinecap="round" />
-              ) : (
-                <g style={{ transform: `translate(${pupil.x * 0.6}px, ${pupil.y * 0.6}px)` }}>
-                  <circle className="ai-iris-inner" cx="67" cy="49" r="5.5" />
-                  <circle className="ai-pupil" cx="67" cy="49" r="3.2" />
-                  <circle className="ai-pupil-glow" cx="65.5" cy="47" r="1.4" />
-                </g>
-              )}
-            </g>
-
-            {/* Nose (small glossy highlight) */}
-            <ellipse className="ai-nose" cx="50" cy="60" rx="3.5" ry="2.5" />
-
-            {/* Mouth — changes with emotion */}
-            {(() => {
-              const mouth = {
-                happy:   <path className="ai-mouth" d="M40,70 Q50,80 60,70" />,
-                thinking:<path className="ai-mouth" d="M42,72 Q50,68 58,72" />,
-                curious: <path className="ai-mouth" d="M42,72 Q50,78 58,72" />,
-                listening:<path className="ai-mouth" d="M44,72 Q50,74 56,72" />,
-                speaking:<ellipse className="ai-mouth-fill" cx="50" cy="73" rx="5" ry="3.5" />,
-                idle:    <path className="ai-mouth" d="M43,72 Q50,75 57,72" />,
-                wink:    <path className="ai-mouth" d="M40,70 Q48,78 55,68 Q52,75 60,72" />,
-              }[emotion] || <path className="ai-mouth" d="M40,70 Q50,78 60,70" />
-              return mouth
-            })()}
-          </svg>
-        </span>
-        </span>
-         
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: 'translateZ(52px)' }}>
-          <span className="ai-orb-status" />
-        </span>
-        {isSpeaking && <span className="ai-orb-sound">🔊</span>}
-      </motion.button>
-      </div>
+        {/* Facing flip + mode-driven CSS animation stage */}
+        <div
+          data-bot-mode={botMode}
+          className="bot-stage relative"
+          style={{ transform: `scaleX(${facing})`, transition: 'transform 0.35s ease' }}
+        >
+          <div className={hopping ? 'bot-hop' : undefined}>
+            <motion.button
+              onClick={() => {
+                setOpen((o) => !o)
+                setShowWhisper(false)
+                setEmotionTemp('happy', 1200)
+              }}
+              onMouseEnter={() => setEmotionTemp('curious', 1200)}
+              aria-label="Open AI assistant"
+              className="bot-btn group relative block w-full outline-none"
+              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.045 }}
+            >
+              <span aria-hidden="true" className="bot-tap-ring" />
+              <RobotMascot
+                emotion={emotion}
+                blink={blinkNow}
+                pupil={pupil}
+                holding={botMode === 'hold'}
+                holdKey={holdKey}
+              />
+              <span aria-hidden="true" className="bot-status" />
+              {isSpeaking && <span className="bot-sound">🔊</span>}
+            </motion.button>
+          </div>
+        </div>
+      </motion.div>
 
       {/* Panel */}
       {open && (

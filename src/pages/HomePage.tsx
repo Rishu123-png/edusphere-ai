@@ -114,6 +114,9 @@ export default function HomePage() {
   const [compact, setCompact] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
   )
+  const [coarsePointer] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(hover: none), (pointer: coarse)').matches,
+  )
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 639px)')
     const onChange = () => setCompact(mq.matches)
@@ -162,7 +165,7 @@ export default function HomePage() {
                 aria-hidden="true"
               />
             )}
-            <Aurora
+            {!coarsePointer && (<Aurora
               colorStops={['#1E1B4B', '#4F46E5', '#7C3AED', '#22D3EE']}
               amplitude={0.95}
               blend={0.55}
@@ -173,7 +176,7 @@ export default function HomePage() {
               layers={2}
               direction="top"
               opacity={0.35}
-            />
+            />)}
             <div
               className="absolute inset-0"
               style={{
@@ -429,7 +432,7 @@ export default function HomePage() {
         {/* ================= FINAL CTA ================= */}
         <section className="relative isolate overflow-hidden py-20 sm:py-28">
           <div className="pointer-events-none absolute inset-0 -z-10">
-            <Aurora
+            {!coarsePointer && (<Aurora
               colorStops={['#312E81', '#7C3AED', '#22D3EE']}
               amplitude={0.7}
               blend={0.5}
@@ -439,7 +442,7 @@ export default function HomePage() {
               layers={1}
               direction="bottom"
               opacity={0.65}
-            />
+            />)}
           </div>
           <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
             <Tilt maxTilt={4} scale={1.01} glare radius={32} className="mx-auto max-w-3xl"><div className="rounded-[32px] border border-white/12 bg-[#0b1026]/75 p-9 shadow-[0_30px_90px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:p-14">

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -109,6 +110,18 @@ export default function HomePage() {
   const reduceMotion = useReducedMotion()
   const entry = user ? '/dashboard' : '/login'
 
+  // Compact sizing for the module icon row on small screens
+  const [compact, setCompact] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = () => setCompact(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   const moduleIcons: GlassIconsItem[] = [
     { icon: <ScanFace size={26} />, label: 'Attendance', color: '#22D3EE', href: entry },
     { icon: <Users size={26} />, label: 'Students', color: '#6366F1', href: entry },
@@ -176,20 +189,20 @@ export default function HomePage() {
           </div>
 
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <div className="grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
               <div className="relative z-10">
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 backdrop-blur-md">
+                <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-center backdrop-blur-md">
                   <Sparkles size={13} className="shrink-0 text-cyan-300" />
                   <ShinyText
                     text="AI-powered School OS · Built for modern campuses"
                     color="rgba(255,255,255,0.78)"
                     shineColor="#67E8F9"
                     speed={3.2}
-                    className="!text-[11px] !font-bold !tracking-[0.06em]"
+                    className="!text-[11px] !font-bold !tracking-[0.06em] min-w-0"
                   />
                 </div>
 
-                <h1 className="mt-7 flex flex-wrap items-baseline gap-x-[0.24em] text-[38px] font-black leading-[1.08] tracking-[-0.035em] sm:text-[54px] lg:text-[62px]">
+                <h1 className="mt-7 flex flex-wrap items-baseline gap-x-[0.24em] text-[34px] font-black leading-[1.08] tracking-[-0.035em] sm:text-[54px] lg:text-[62px]">
                   <BlurText
                     text="Run your school with"
                     delay={60}
@@ -373,7 +386,7 @@ export default function HomePage() {
             </p>
 
             <div className="mt-10">
-              <GlassIcons items={moduleIcons} size={78} gap={22} columns={7} theme="dark" labels="always" />
+              <GlassIcons items={moduleIcons} size={compact ? 54 : 78} gap={compact ? 16 : 22} columns={7} theme="dark" labels="always" />
             </div>
           </div>
         </section>

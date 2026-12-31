@@ -104,7 +104,7 @@ export default function HeroShowcase() {
               </span>
             </div>
 
-            <div className="grid grid-cols-[0.92fr_1.08fr] gap-4 p-5">
+            <div className="grid grid-cols-1 gap-5 p-4 sm:grid-cols-[0.92fr_1.08fr] sm:gap-4 sm:p-5">
               {/* ----- LEFT: face scan stage ----- */}
               <div>
                 <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">

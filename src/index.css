@@ -933,7 +933,7 @@ html.light .landing-root [class*="bg-white"] {
 @keyframes bot-swing { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
 @keyframes bot-swing-sm { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
 @keyframes bot-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
-@keyframes bot-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(1.6px); } }
+@keyframes bot-breathe { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(1.6px) rotate(1.3deg); } }
 @keyframes bot-shadow-pulse { from { transform: scale(.94); opacity: .5; } to { transform: scale(1.04); opacity: .38; } }
 @keyframes bot-flail-l {
   0%,18% { transform: rotate(0deg); }

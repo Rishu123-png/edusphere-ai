@@ -556,6 +556,7 @@ const DotGrid = ({
     };
 
     const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
       if (!settingsRef.current.mouseInteraction) return;
       const [x, y] = locate(event);
       const inside = x >= 0 && y >= 0 && x <= view.width && y <= view.height;

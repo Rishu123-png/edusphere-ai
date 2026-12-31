@@ -33,7 +33,7 @@ import {
 type Tab = 'chat' | 'voice' | 'discover'
 export type Emotion = 'happy' | 'thinking' | 'listening' | 'speaking' | 'curious' | 'idle' | 'wink' | 'panic'
 
-const BOT_W = 104
+const botWidthFor = (vw: number) => (vw < 400 ? 88 : 104)
 
 const quickPrompts = [
   'Summarize today’s attendance',
@@ -122,7 +122,8 @@ export default function FloatingAIAssistant() {
   // ---- Walking robot: roams along the bottom, pauses, plays, and periodically
   //      performs the hold-a-book wobble-almost-drop-catch routine -----------
   const botControls = useAnimationControls()
-  const [homeX, setHomeX] = useState(() => Math.max(6, window.innerWidth - BOT_W - 16))
+  const [botW, setBotW] = useState(() => botWidthFor(window.innerWidth))
+  const [homeX, setHomeX] = useState(() => Math.max(6, window.innerWidth - botWidthFor(window.innerWidth) - 16))
   const [botMode, setBotMode] = useState<'idle' | 'walk' | 'hold'>('idle')
   const [facing, setFacing] = useState<1 | -1>(1)
   const [holdKey, setHoldKey] = useState(0)
@@ -130,14 +131,18 @@ export default function FloatingAIAssistant() {
   const openRef = useRef(open)
   const homeXRef = useRef(homeX)
   const botXRef = useRef(homeX)
+  const botWRef = useRef(botW)
+  useEffect(() => { botWRef.current = botW }, [botW])
   useEffect(() => { openRef.current = open }, [open])
   useEffect(() => { homeXRef.current = homeX }, [homeX])
 
   // Keep the parked position inside the viewport on resize
   useEffect(() => {
     const onResize = () => {
-      const maxX = Math.max(6, window.innerWidth - BOT_W - 6)
-      setHomeX(Math.max(6, window.innerWidth - BOT_W - 16))
+      const bw = botWidthFor(window.innerWidth)
+      setBotW(bw)
+      const maxX = Math.max(6, window.innerWidth - bw - 6)
+      setHomeX(Math.max(6, window.innerWidth - bw - 16))
       if (botXRef.current > maxX) {
         botXRef.current = maxX
         botControls.set({ x: maxX })
@@ -151,7 +156,7 @@ export default function FloatingAIAssistant() {
     if (reduceMotion) return
     let cancelled = false
     const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
-    const maxX = () => Math.max(6, window.innerWidth - BOT_W - 6)
+    const maxX = () => Math.max(6, window.innerWidth - botWRef.current - 6)
     const clampX = (x: number) => Math.min(Math.max(6, x), maxX())
     const walkTo = async (target: number, speed = 110) => {
       const from = botXRef.current
@@ -181,6 +186,8 @@ export default function FloatingAIAssistant() {
     const run = async () => {
       await sleep(1000)
       while (!cancelled) {
+        while (!cancelled && document.hidden) await sleep(1200)
+        if (cancelled) break
         if (openRef.current) {
           await walkTo(homeXRef.current, 320)
           await sleep(1500)
@@ -527,28 +534,45 @@ export default function FloatingAIAssistant() {
     return () => cancelAnimationFrame(raf)
   }, [isSpeaking, tab])
 
-  // ---- Eye tracking ("sees everything") ------------------------------------
+  // ---- Eye tracking (fine pointers only — phones skip it entirely so
+  //      touch-scrolling never triggers re-renders; rAF-throttled) ----------
   useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      const orb = document.getElementById('ai-bot')
-      if (!orb) return
-      const r = orb.getBoundingClientRect()
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return
+    let raf = 0
+    let pending: { x: number; y: number } | null = null
+    let last = { x: 0, y: 0 }
+    const apply = () => {
+      raf = 0
+      if (!pending || document.hidden) return
+      const bot = document.getElementById('ai-bot')
+      if (!bot) return
+      const r = bot.getBoundingClientRect()
       const cx = r.left + r.width / 2
       const cy = r.top + r.height / 2
-      const dx = e.clientX - cx
-      const dy = e.clientY - cy
+      const dx = pending.x - cx
+      const dy = pending.y - cy
       const dist = Math.hypot(dx, dy) || 1
       const max = 5
-      setPupil({ x: (dx / dist) * max, y: (dy / dist) * max })
-      // Curious when pointer is near the orb
+      const nx = (dx / dist) * max
+      const ny = (dy / dist) * max
+      if (Math.abs(nx - last.x) > 0.4 || Math.abs(ny - last.y) > 0.4) {
+        last = { x: nx, y: ny }
+        setPupil({ x: nx, y: ny })
+      }
       if (dist < 90) setEmotionTemp('curious', 900)
     }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      pending = { x: e.clientX, y: e.clientY }
+      if (!raf) raf = requestAnimationFrame(apply)
+    }
     const onLeave = () => setEmotion('happy')
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerleave', onLeave)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
+      if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerleave', onLeave)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
     }
   }, [setEmotionTemp])
 
@@ -618,7 +642,7 @@ export default function FloatingAIAssistant() {
         initial={{ x: homeX }}
         animate={botControls}
         className="fixed bottom-[76px] left-0 z-40 md:bottom-[12px]"
-        style={{ width: BOT_W }}
+        style={{ width: botW }}
       >
         {/* Whisper bubble (travels with the robot) */}
         {showWhisper && whisper && !open && (
@@ -765,7 +789,7 @@ export default function FloatingAIAssistant() {
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                   placeholder="Ask your AI co-teacher…"
-                  className="h-11 flex-1 rounded-full border border-white/10 bg-white/[.04] px-4 text-[13px] text-white outline-none placeholder:text-slate-500 focus:border-cyan-400/40"
+                  className="h-11 flex-1 rounded-full border border-white/10 bg-white/[.04] px-4 text-base text-white outline-none sm:text-[13px] placeholder:text-slate-500 focus:border-cyan-400/40"
                 />
                 <button
                   onClick={handleSend}

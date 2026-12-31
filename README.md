@@ -42,6 +42,16 @@
 
 ---
 
+## ✨ Landing Page & Motion Design
+
+The public home page is served at `/`, while the authenticated school workspace lives at `/dashboard` (after `/login`).
+
+Its animated visuals are built with components ported from [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) into `src/components/react-bits/` (TS + Tailwind flavour, MIT + Commons Clause — see `src/components/react-bits/REACT-BITS-LICENSE.md`):
+
+`Aurora`, `DotGrid`, `BlurText`, `RotatingText`, `GradientText`, `ShinyText`, `CountUp`, `ClickSpark`, `StarBorder`, `GlareHover`, `SpotlightCard`, and `GlassIcons`.
+
+---
+
 ## 📖 Table of Contents
 
 1. [Features](#-features)

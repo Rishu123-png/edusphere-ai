@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import MobileDrawer from './mobile/MobileDrawer'
 import QuickSearch from './QuickSearch'
 import PendingSyncBanner from './PendingSyncBanner'
+import ShinyText from '@/components/react-bits/ShinyText'
 
 export default function Topbar() {
   const { profile, logout } = useAuth()
@@ -20,7 +21,7 @@ export default function Topbar() {
             <Menu size={19} />
           </button>
           <div className="hidden md:flex flex-col">
-            <div className="text-[12px] text-white/60 leading-none flex items-center gap-1"><Sparkles size={12}/> Welcome back,</div>
+            <div className="text-[12px] leading-none flex items-center gap-1"><Sparkles size={12} className="text-cyan-300"/><ShinyText text="Welcome back," color="rgba(255,255,255,0.6)" shineColor="#67E8F9" speed={3.5} /></div>
             <div className="font-bold text-[15px] mt-1">{profile?.displayName || profile?.email}</div>
           </div>
           <div className="md:hidden flex items-center gap-2 min-w-0">

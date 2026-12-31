@@ -8,9 +8,11 @@ import FloatingAIAssistant from './mobile/FloatingAIAssistant'
 import { AnimePageTransition } from './AnimeWrapper'
 import PendingSyncBanner from './PendingSyncBanner'
 import PWAInstallBanner from './PWAInstallBanner'
+import ClickSpark from '@/components/react-bits/ClickSpark'
 
 export default function Layout() {
   return (
+    <ClickSpark sparkColor={['#22D3EE', '#A855F7']} sparkSize={6} sparkRadius={16} sparkCount={5} duration={340}>
     <div className="app-shell w-full h-full bg-transparent text-foreground flex flex-col md:flex-row">
       <AmbientBackground />
       <InteractiveCanvas />
@@ -29,5 +31,6 @@ export default function Layout() {
       <PWAInstallBanner />
       <BottomNav />
     </div>
+    </ClickSpark>
   )
 }

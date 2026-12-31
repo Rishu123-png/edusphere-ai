@@ -1,4 +1,5 @@
 import { Camera, ScanFace, CheckCircle2, Database, Users, BrainCircuit, LayoutDashboard, ChevronRight } from 'lucide-react'
+import ShinyText from '@/components/react-bits/ShinyText'
 
 const modules = [
   { step: '01', title: 'Camera', icon: Camera, status: 'Active Lens • Portrait/Landscape', color: 'from-emerald-500 to-teal-500' },
@@ -22,7 +23,7 @@ export default function ModuleArchitectureBanner() {
           </div>
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"/> PIPELINE ONLINE
+          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"/> <ShinyText text="PIPELINE ONLINE" color="#10b981" shineColor="#a7f3d0" speed={2.5} />
         </div>
       </div>
 

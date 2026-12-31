@@ -7,7 +7,7 @@ import { useNavigate, Navigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { getFriendlyError } from '@/lib/errors'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import BlurText from '@/components/react-bits/BlurText'
 import ClickSpark from '@/components/react-bits/ClickSpark'
 import ShinyText from '@/components/react-bits/ShinyText'
@@ -27,6 +27,39 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false)
   const nav = useNavigate()
   const [searchParams] = useSearchParams()
+
+  // 4D tilt: desktop follows the mouse anywhere, touch devices wander randomly
+  const reduceMotion = useReducedMotion()
+  const tiltX = useMotionValue(0)
+  const tiltY = useMotionValue(0)
+  const globeRotateX = useSpring(tiltX, { stiffness: 120, damping: 16, mass: 0.6 })
+  const globeRotateY = useSpring(tiltY, { stiffness: 120, damping: 16, mass: 0.6 })
+
+  useEffect(() => {
+    if (reduceMotion) return
+    const coarse = window.matchMedia('(hover: none), (pointer: coarse)').matches
+    if (coarse) {
+      const wander = () => {
+        tiltX.set((Math.random() - 0.5) * 22)
+        tiltY.set((Math.random() - 0.5) * 30)
+      }
+      wander()
+      const id = window.setInterval(wander, 2800)
+      return () => window.clearInterval(id)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      tiltY.set((e.clientX / window.innerWidth - 0.5) * 22)
+      tiltX.set(-(e.clientY / window.innerHeight - 0.5) * 18)
+    }
+    const onLeave = () => { tiltX.set(0); tiltY.set(0) }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+    }
+  }, [reduceMotion, tiltX, tiltY])
 
   useEffect(() => {
     const code = searchParams.get('schoolCode')
@@ -118,12 +151,16 @@ export default function LoginPage() {
           to { opacity: 0.7; transform: scale(1.1); }
         }
         @keyframes globe-rotate {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
+          from { transform: rotateX(68deg) rotate(0deg); }
+          to { transform: rotateX(68deg) rotate(360deg); }
         }
         @keyframes globe-rotate-rev {
-          from { transform: rotate(360deg); }
-          to { transform: rotate(0deg); }
+          from { transform: rotateX(68deg) rotateY(35deg) rotate(360deg); }
+          to { transform: rotateX(68deg) rotateY(35deg) rotate(0deg); }
+        }
+        @keyframes sphere-spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
         @keyframes globe-pulse {
           0%, 100% { opacity: 0.85; transform: scale(1); }
@@ -140,7 +177,6 @@ export default function LoginPage() {
         /* The glowing globe with E inside — breathes gently */
         .neural-globe {
           position: relative;
-          animation: globe-pulse 4s ease-in-out infinite;
         }
         /* The outer orbital ring rotates slowly like a planet ring */
         .neural-ring {
@@ -166,7 +202,7 @@ export default function LoginPage() {
         }
         /* Inner sphere longitude/latitude lines spin slowly to feel like a globe */
         .neural-sphere-svg {
-          animation: globe-rotate 32s linear infinite;
+          animation: sphere-spin 32s linear infinite;
           transform-origin: center;
         }
         /* Single satellite dot that orbits the globe — Earth-like revolution */
@@ -207,32 +243,63 @@ export default function LoginPage() {
         }
         .neural-globe.desktop .neural-ring { inset: -12px; }
         .neural-globe.desktop .neural-ring-2 { inset: -20px; }
+        /* Extruded 4D headline depth */
+        .text-4d {
+          text-shadow: 1px 1px 0 rgba(79,70,229,.55), 2px 2px 0 rgba(79,70,229,.45), 3px 3px 0 rgba(124,58,237,.35), 4px 4px 0 rgba(168,85,247,.25), 7px 7px 20px rgba(0,0,0,.55);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .neural-ring, .neural-ring-2, .neural-satellite, .neural-sphere-svg { animation: none !important; }
+        }
       `}</style>
+
+      {/* 4D perspective grid floor (desktop) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 hidden h-[300px] overflow-hidden md:block" style={{ perspective: 420 }}>
+        <div
+          className="absolute inset-x-[-40%] bottom-[-10px] top-0 origin-bottom"
+          style={{
+            transform: 'rotateX(64deg)',
+            backgroundImage: 'linear-gradient(rgba(99,102,241,0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.28) 1px, transparent 1px)',
+            backgroundSize: '52px 52px',
+            maskImage: 'linear-gradient(to top, black 30%, transparent 92%)',
+            WebkitMaskImage: 'linear-gradient(to top, black 30%, transparent 92%)',
+          }}
+        />
+      </div>
 
       <div className="login-inner relative z-10 w-full px-0">
 
       {/* ====== MOBILE / SHARED: Brand (top) ====== */}
       <div className="relative z-10 mx-auto flex w-full max-w-[480px] flex-col items-center px-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:hidden">
         {/* Neural globe with E inside + orbiting satellite */}
+        <div className="animate-float-y mt-8" style={{ perspective: 800 }}>
         <motion.div
           initial={{ opacity: 0, y: -16, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ type: 'spring', stiffness: 160, damping: 18 }}
-          className="neural-globe relative mt-8 grid h-[180px] w-[180px] place-items-center"
+          className="neural-globe relative mx-auto grid h-[180px] w-[180px] place-items-center"
+          style={{ rotateX: globeRotateX, rotateY: globeRotateY, transformPerspective: 800, transformStyle: 'preserve-3d' }}
         >
           {/* Outer aurora halo behind the globe */}
-          <div
-            className="absolute inset-[-28px] rounded-full"
-            style={{
-              background: 'radial-gradient(circle, rgba(34,211,238,0.25), rgba(79,70,229,0.12) 45%, transparent 70%)',
-              filter: 'blur(16px)',
-            }}
-          />
-          {/* Orbital rings */}
-          <span className="neural-ring" aria-hidden="true" />
-          <span className="neural-ring-2" aria-hidden="true" />
-          {/* Orbiting satellite dot */}
-          <span className="neural-satellite" aria-hidden="true" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-[-28px]" style={{ transform: 'translateZ(-34px)' }}>
+            <div
+              className="h-full w-full rounded-full"
+              style={{
+                background: 'radial-gradient(circle, rgba(34,211,238,0.25), rgba(79,70,229,0.12) 45%, transparent 70%)',
+                filter: 'blur(16px)',
+              }}
+            />
+          </span>
+          {/* Orbital rings (tilted in 3D, spinning inside their tilt) */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-[-18px]" style={{ transform: 'translateZ(-14px)', transformStyle: 'preserve-3d' }}>
+            <span className="neural-ring" style={{ inset: 0 }} />
+          </span>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-[-30px]" style={{ transform: 'translateZ(-26px)', transformStyle: 'preserve-3d' }}>
+            <span className="neural-ring-2" style={{ inset: 0 }} />
+          </span>
+          {/* Orbiting satellite dot — pops toward the viewer */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: 'translateZ(46px)' }}>
+            <span className="neural-satellite" />
+          </span>
           {/* The planet itself */}
           <div
             className="relative h-[116px] w-[116px] rounded-full overflow-hidden"
@@ -241,6 +308,7 @@ export default function LoginPage() {
                 'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22) 0%, rgba(34,211,238,0.45) 18%, rgba(79,70,229,0.55) 55%, rgba(12,18,40,1) 100%)',
               boxShadow:
                 'inset -14px -18px 38px rgba(0,0,0,0.65), inset 8px 10px 22px rgba(165,243,252,0.18), 0 0 50px rgba(34,211,238,0.28), 0 0 90px rgba(79,70,229,0.25)',
+                transform: 'translateZ(20px)',
             }}
           >
             {/* Longitude/latitude grid that slowly rotates inside the globe */}
@@ -274,12 +342,13 @@ export default function LoginPage() {
             </span>
           </div>
         </motion.div>
+        </div>
 
         <motion.h1
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="mt-4 text-center text-[36px] font-black leading-none tracking-tight"
+          className="mt-4 text-center text-[36px] font-black leading-none tracking-tight [filter:drop-shadow(0_10px_24px_rgba(79,70,229,0.45))]"
         >
           <span className="bg-gradient-to-r from-[#4F46E5] via-[#22D3EE] to-[#A855F7] bg-clip-text text-transparent">
             EduSphere AI
@@ -339,15 +408,26 @@ export default function LoginPage() {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="mt-10">
-            <div className="neural-globe desktop relative mx-auto grid h-[140px] w-[140px] place-items-center">
+            <motion.div
+              className="neural-globe desktop relative mx-auto grid h-[140px] w-[140px] place-items-center"
+              style={{ rotateX: globeRotateX, rotateY: globeRotateY, transformPerspective: 800, transformStyle: 'preserve-3d' }}
+            >
               {/* halo */}
-              <div className="absolute inset-[-24px] rounded-full" style={{
-                background: 'radial-gradient(circle, rgba(34,211,238,0.22), rgba(79,70,229,0.12) 45%, transparent 70%)',
-                filter: 'blur(14px)',
-              }} />
-              <span className="neural-ring" aria-hidden="true" />
-              <span className="neural-ring-2" aria-hidden="true" />
-              <span className="neural-satellite" aria-hidden="true" />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-[-24px]" style={{ transform: 'translateZ(-34px)' }}>
+                <div className="h-full w-full rounded-full" style={{
+                  background: 'radial-gradient(circle, rgba(34,211,238,0.22), rgba(79,70,229,0.12) 45%, transparent 70%)',
+                  filter: 'blur(14px)',
+                }} />
+              </span>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-[-12px]" style={{ transform: 'translateZ(-14px)', transformStyle: 'preserve-3d' }}>
+                <span className="neural-ring" style={{ inset: 0 }} />
+              </span>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-[-20px]" style={{ transform: 'translateZ(-26px)', transformStyle: 'preserve-3d' }}>
+                <span className="neural-ring-2" style={{ inset: 0 }} />
+              </span>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: 'translateZ(44px)' }}>
+                <span className="neural-satellite" />
+              </span>
               <div
                 className="relative h-[90px] w-[90px] rounded-full"
                 style={{
@@ -355,26 +435,56 @@ export default function LoginPage() {
                     'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22) 0%, rgba(34,211,238,0.45) 18%, rgba(79,70,229,0.55) 55%, rgba(12,18,40,1) 100%)',
                   boxShadow:
                     'inset -10px -14px 28px rgba(0,0,0,0.65), inset 6px 8px 16px rgba(165,243,252,0.18), 0 0 36px rgba(34,211,238,0.28), 0 0 64px rgba(79,70,229,0.22)',
+                  transform: 'translateZ(18px)',
                 }}
               >
                 <span className="absolute inset-0 grid place-items-center">
                   <span className="text-[40px] font-black leading-none text-white" style={{ textShadow: '0 0 14px rgba(34,211,238,0.85), 0 0 28px rgba(79,70,229,0.5)' }}>E</span>
                 </span>
               </div>
-            </div>
+
+              {/* Floating 4D chips popping out of the screen plane */}
+              <span className="absolute -left-28 top-0 z-10 hidden lg:block" style={{ transform: 'translateZ(72px)' }}>
+                <span className="animate-float-y flex items-center gap-2 rounded-2xl border border-emerald-300/25 bg-[#0c1228]/85 px-3 py-2 shadow-[0_16px_36px_rgba(16,185,129,0.3)] backdrop-blur-xl">
+                  <ScanFace size={15} className="text-emerald-300" />
+                  <span className="leading-tight">
+                    <span className="block text-[11px] font-extrabold text-white">Face Verified</span>
+                    <span className="block text-[9px] text-white/50">0.4 seconds</span>
+                  </span>
+                </span>
+              </span>
+              <span className="absolute -right-32 top-16 z-10 hidden lg:block" style={{ transform: 'translateZ(90px)' }}>
+                <span className="animate-float-y flex items-center gap-2 rounded-2xl border border-cyan-300/25 bg-[#0c1228]/85 px-3 py-2 shadow-[0_16px_36px_rgba(34,211,238,0.3)] backdrop-blur-xl" style={{ animationDelay: '1.1s' }}>
+                  <CheckCircle2 size={15} className="text-cyan-300" />
+                  <span className="leading-tight">
+                    <span className="block text-[11px] font-extrabold text-white">96.4% Present</span>
+                    <span className="block text-[9px] text-white/50">Attendance today</span>
+                  </span>
+                </span>
+              </span>
+              <span className="absolute -bottom-8 -left-24 z-10 hidden lg:block" style={{ transform: 'translateZ(60px)' }}>
+                <span className="animate-float-y flex items-center gap-2 rounded-2xl border border-fuchsia-300/25 bg-[#0c1228]/85 px-3 py-2 shadow-[0_16px_36px_rgba(168,85,247,0.3)] backdrop-blur-xl" style={{ animationDelay: '0.6s' }}>
+                  <Sparkles size={15} className="text-fuchsia-300" />
+                  <span className="leading-tight">
+                    <span className="block text-[11px] font-extrabold text-white">AI Copilot</span>
+                    <span className="block text-[9px] text-white/50">Ask anything</span>
+                  </span>
+                </span>
+              </span>
+            </motion.div>
             <div className="mt-6 text-[10px] font-bold uppercase tracking-[.22em]">
               <ShinyText text="Intelligence for every classroom" color="#22D3EE" shineColor="#ffffff" speed={3} />
             </div>
-            <h1 className="mt-2 max-w-[480px] text-[52px] font-black leading-[0.96] tracking-[-.05em]">
+            <h1 className="text-4d mt-2 max-w-[480px] text-[52px] font-black leading-[0.96] tracking-[-.05em]">
               <BlurText text="Your school." delay={50} trigger="load" className="justify-start" />
-              <span className="text-gradient-primary block">Smarter every day.</span>
+              <span className="text-gradient-primary block" style={{ textShadow: '0 8px 30px rgba(168,85,247,0.35)' }}>Smarter every day.</span>
             </h1>
             <p className="mt-4 max-w-[400px] text-[14px] leading-relaxed text-white/55">
               Attendance, performance and parent communication — connected through one secure AI workspace.
             </p>
             <div className="mt-8 grid max-w-[480px] grid-cols-2 gap-3">
               {['Real-time attendance', 'AI marks prediction', 'Parent risk alerts', 'Role-based security'].map(item => (
-                <div key={item} className="flex items-center gap-2 rounded-2xl p-3.5 text-[12px] text-white/65"
+                <div key={item} className="flex items-center gap-2 rounded-2xl p-3.5 text-[12px] text-white/65 transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.06] hover:shadow-[0_14px_34px_rgba(79,70,229,0.28)]"
                   style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
                   <CheckCircle2 size={15} className="text-[#22C55E] shrink-0" />{item}
                 </div>
@@ -443,12 +553,46 @@ interface LoginCardProps {
 }
 
 function LoginCard(p: LoginCardProps) {
+  // 4D card tilt: leans toward the cursor with a light glare following it (desktop only — touch never tilts while typing)
+  const reduceMotion = useReducedMotion()
+  const cardTiltX = useMotionValue(0)
+  const cardTiltY = useMotionValue(0)
+  const cardRotateX = useSpring(cardTiltX, { stiffness: 180, damping: 20, mass: 0.5 })
+  const cardRotateY = useSpring(cardTiltY, { stiffness: 180, damping: 20, mass: 0.5 })
+  const [glare, setGlare] = useState(false)
+  const [spot, setSpot] = useState({ x: 50, y: 50 })
+
+  const handleCardMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || e.pointerType === 'touch') return
+    const r = e.currentTarget.getBoundingClientRect()
+    if (!r.width || !r.height) return
+    const px = (e.clientX - r.left) / r.width
+    const py = (e.clientY - r.top) / r.height
+    cardTiltY.set((px - 0.5) * 7)
+    cardTiltX.set(-(py - 0.5) * 6)
+    setGlare(true)
+    setSpot({ x: px * 100, y: py * 100 })
+  }
+  const handleCardLeave = () => {
+    cardTiltX.set(0)
+    cardTiltY.set(0)
+    setGlare(false)
+  }
+
   return (
+    <div className="relative w-full">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-3 rounded-[36px] bg-gradient-to-br from-indigo-500/25 via-cyan-400/15 to-fuchsia-500/25 opacity-70 blur-2xl"
+      />
     <motion.div
       initial={{ opacity: 0, y: 22, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: 0.14, type: 'spring', stiffness: 170, damping: 20 }}
-      className="login-card w-full p-6 md:p-8 mb-4"
+      whileHover={{ scale: 1.012 }}
+      onPointerMove={handleCardMove}
+      onPointerLeave={handleCardLeave}
+      className="login-card relative w-full overflow-hidden p-6 md:p-8 mb-4"
       style={{
         border: '1px solid rgba(129,140,248,0.25)',
         background: 'linear-gradient(180deg, rgba(20,28,58,0.78), rgba(8,12,30,0.78))',
@@ -456,8 +600,20 @@ function LoginCard(p: LoginCardProps) {
         backdropFilter: 'blur(26px) saturate(1.3)',
         WebkitBackdropFilter: 'blur(26px) saturate(1.3)',
         borderRadius: 28,
+        rotateX: cardRotateX,
+        rotateY: cardRotateY,
+        transformPerspective: 1100,
       }}
     >
+      {/* Cursor glare sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
+        style={{
+          opacity: glare ? 1 : 0,
+          background: `radial-gradient(520px circle at ${spot.x}% ${spot.y}%, rgba(255,255,255,0.10), transparent 45%)`,
+        }}
+      />
       {/* Secure & Verified badge */}
       <div className="mx-auto mb-4 flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-semibold text-[#22D3EE]"
         style={{ background: 'rgba(34,211,238,0.08)', border: '1px solid rgba(34,211,238,0.25)' }}>
@@ -688,5 +844,6 @@ function LoginCard(p: LoginCardProps) {
         Encrypted • Role-based • Firebase secured
       </div>
     </motion.div>
+    </div>
   )
 }

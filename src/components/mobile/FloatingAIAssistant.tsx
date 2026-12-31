@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import {
   Brain,
   ChevronRight,
@@ -106,6 +107,44 @@ export default function FloatingAIAssistant() {
   const [blinkNow, setBlinkNow] = useState(false)
   const idleTimerRef = useRef<number | null>(null)
   const emotionTimerRef = useRef<number | null>(null)
+
+  // ---- 4D tilt: follows the mouse on desktop, wanders randomly on touch ---
+  const reduceMotion = useReducedMotion()
+  const tiltX = useMotionValue(0)
+  const tiltY = useMotionValue(0)
+  const rotateX = useSpring(tiltX, { stiffness: 140, damping: 16, mass: 0.6 })
+  const rotateY = useSpring(tiltY, { stiffness: 140, damping: 16, mass: 0.6 })
+
+  useEffect(() => {
+    if (reduceMotion) return
+    const coarse = window.matchMedia('(hover: none), (pointer: coarse)').matches
+    if (coarse) {
+      // Phone / touch: the mascot randomly re-orients itself every few seconds
+      const wander = () => {
+        tiltX.set((Math.random() - 0.5) * 36)
+        tiltY.set((Math.random() - 0.5) * 48)
+      }
+      wander()
+      const id = window.setInterval(wander, 2600)
+      return () => window.clearInterval(id)
+    }
+    // Desktop: the whole orb leans toward the cursor anywhere on screen
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      tiltY.set((e.clientX / window.innerWidth - 0.5) * 32)
+      tiltX.set(-(e.clientY / window.innerHeight - 0.5) * 26)
+    }
+    const onLeave = () => {
+      tiltX.set(0)
+      tiltY.set(0)
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+    }
+  }, [reduceMotion, tiltX, tiltY])
 
   const setEmotionTemp = useCallback((e: Emotion, ms = 1400) => {
     setEmotion(e)
@@ -529,8 +568,8 @@ export default function FloatingAIAssistant() {
       )}
 
       {/* Floating mascot orb — cute 3D neural face */}
-      <button
-        id="ai-orb"
+      <div id="ai-orb" className="ai-orb-floatwrap fixed bottom-[96px] right-4 z-40 md:bottom-[28px]" style={{ perspective: 700 }}>
+      <motion.button
         onClick={() => {
           setOpen((o) => !o)
           setShowWhisper(false)
@@ -538,13 +577,24 @@ export default function FloatingAIAssistant() {
         }}
         onMouseEnter={() => setEmotionTemp('curious', 1200)}
         aria-label="Open AI assistant"
-        className="ai-orb group fixed bottom-[96px] right-4 z-40 grid h-[70px] w-[70px] place-items-center rounded-full md:bottom-[28px]"
+        className="ai-orb group relative grid h-[70px] w-[70px] place-items-center rounded-full outline-none"
+        style={{ rotateX, rotateY, transformPerspective: 650, transformStyle: 'preserve-3d' }}
+        whileTap={{ scale: 0.92 }}
       >
-        <span className="ai-orb-aura" />
-        <span className="ai-orb-ring" />
-        <span className="ai-orb-ring-2" />
-        <span className="ai-orb-satellite" />
+        <span aria-hidden="true" className="pointer-events-none absolute -inset-[18px]" style={{ transform: 'translateZ(-38px)' }}>
+          <span className="ai-orb-aura" style={{ inset: 0 }} />
+        </span>
+        <span aria-hidden="true" className="pointer-events-none absolute -inset-[8px]" style={{ transform: 'translateZ(14px)' }}>
+          <span className="ai-orb-ring" style={{ inset: 0 }} />
+        </span>
+        <span aria-hidden="true" className="pointer-events-none absolute -inset-[14px]" style={{ transform: 'translateZ(-12px) rotateX(58deg)' }}>
+          <span className="ai-orb-ring-2" style={{ inset: 0 }} />
+        </span>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: 'translateZ(46px)' }}>
+          <span className="ai-orb-satellite" />
+        </span>
 
+        <span className="pointer-events-none absolute inset-0 grid place-items-center" style={{ transform: 'translateZ(26px)', transformStyle: 'preserve-3d' }}>
         <span className={`ai-orb-core emotion-${emotion}`}>
           {/* Gold ear panels */}
           <span className="ai-orb-ear left" />
@@ -634,10 +684,14 @@ export default function FloatingAIAssistant() {
             })()}
           </svg>
         </span>
+        </span>
          
-        <span className="ai-orb-status" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: 'translateZ(52px)' }}>
+          <span className="ai-orb-status" />
+        </span>
         {isSpeaking && <span className="ai-orb-sound">🔊</span>}
-      </button>
+      </motion.button>
+      </div>
 
       {/* Panel */}
       {open && (

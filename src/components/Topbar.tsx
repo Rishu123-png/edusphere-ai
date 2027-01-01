@@ -39,7 +39,7 @@ export default function Topbar() {
             <Link to="/notifications" aria-label="Notifications">
               <Button variant="ghost" size="icon" className="rounded-full relative text-white/70 hover:text-white">
                 <Bell size={18}/>
-                <span className="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full" />
+                <span className="notification-dot absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full" />
               </Button>
             </Link>
           </div>

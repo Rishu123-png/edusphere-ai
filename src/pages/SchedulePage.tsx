@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import { db } from '@/lib/firebase'
 import { ref, onValue, set, get } from 'firebase/database'
 import { useSchool } from '@/contexts/SchoolContext'
@@ -430,9 +431,10 @@ export default function SchedulePage(){
     )}
 
     {/* Class selector */}
+<ScrollReveal>
     <div className="flex flex-wrap items-center gap-2">
       <select value={activeClass} onChange={e=>setActiveClass(e.target.value)}
-        className="h-10 rounded-full bg-white/10 dark:bg-white/10 bg-slate-100 text-slate-900 dark:text-white border border-white/15 px-3 text-[12px] outline-none">
+        className="h-10 rounded-full bg-white/10 dark:bg-white/10 bg-slate-100 text-slate-900 dark:text-white border border-white/15 px-3 text-base sm:text-[12px] outline-none">
         {classes.length === 0 && <option value="">No classes yet</option>}
         {classes.map(c => <option key={c} value={c}>{c}{dirty.has(c) ? ' • (unsaved)' : ''}</option>)}
       </select>
@@ -452,8 +454,10 @@ export default function SchedulePage(){
         </div>
       )}
     </div>
+</ScrollReveal>
 
     {/* TODAY card */}
+<ScrollReveal>
     {(isTeacher || isStudentOrParent || isAdmin) && !todayHoliday && activeClass && (
       <Card className="rounded-[24px] border-cyan-400/20 bg-gradient-to-br from-cyan-500/10 via-indigo-500/10 to-violet-500/10">
         <CardContent className="p-4 space-y-3">
@@ -531,8 +535,10 @@ export default function SchedulePage(){
         </CardContent>
       </Card>
     )}
+</ScrollReveal>
 
     {/* Edit slots panel */}
+<ScrollReveal>
     {canEdit && editingSlots && activeClass && (
       <Card className="rounded-[22px] bg-white/[0.03] border-white/10">
         <CardTitle className="flex items-center gap-2 text-white">Period timings <span className="text-[11px] text-white/50 font-normal">({current.slots.length} periods)</span></CardTitle>
@@ -556,8 +562,10 @@ export default function SchedulePage(){
         </CardContent>
       </Card>
     )}
+</ScrollReveal>
 
     {/* Timetable grid for active class (admin/student/parent); teachers always see the "Today" card + per-class picker */}
+<ScrollReveal>
     {activeClass && (isAdmin || isStudentOrParent) && (
       <Card className="rounded-[24px] overflow-hidden">
         <CardTitle className="flex items-center gap-2">
@@ -579,8 +587,10 @@ export default function SchedulePage(){
         </CardContent>
       </Card>
     )}
+</ScrollReveal>
 
     {/* Teacher grid for their selected class */}
+<ScrollReveal>
     {activeClass && isTeacher && (
       <Card className="rounded-[24px] overflow-hidden">
         <CardTitle className="flex items-center gap-2">
@@ -628,6 +638,7 @@ export default function SchedulePage(){
         </CardContent>
       </Card>
     )}
+</ScrollReveal>
   </div>
 }
 
@@ -680,7 +691,7 @@ function TimetableGrid({ schedule, canEdit, today, nowMin, teacherOptions, activ
                     return (
                       <td key={day} className={`border border-white/10 p-1 ${isCurrentCell?'bg-cyan-500/10':''}`}>
                         <select
-                          className="w-full bg-transparent text-[10px] text-white/90 border border-white/5 rounded-lg px-1 py-1 focus:outline-none"
+                          className="w-full bg-transparent text-base sm:text-[10px] text-white/90 border border-white/5 rounded-lg px-1 py-1 focus:outline-none"
                           value={formatCell(c)}
                           onChange={e => {
                             const v = e.target.value

@@ -233,3 +233,29 @@ export async function seedDefaultHolidaysIfEmpty(schoolId: string): Promise<void
     }
   } catch { /* ignore — network/offline, don't block the page */ }
 }
+
+/**
+ * Flatten one day's attendance node into per-student worst-status records.
+ * Supports the legacy flat shape ({studentId: rec}) and the period-keyed
+ * shape ({classKey: {slotKey: {studentId: rec}}}). Worst status wins
+ * (absent > late > present) — used by Dashboard counts and WhatsApp alerts.
+ */
+export function flattenAttendanceDay(day: any): any[] {
+  const byStudent = new Map<string, any>()
+  const score = (s: string) => (s === 'absent' ? 3 : s === 'late' ? 2 : s === 'present' ? 1 : 0)
+  const ingest = (rec: any) => {
+    if (!rec?.studentId) return
+    const prev = byStudent.get(rec.studentId)
+    if (!prev || score(rec.status) > score(prev.status)) byStudent.set(rec.studentId, rec)
+  }
+  Object.values(day || {}).forEach((node: any) => {
+    if (!node || typeof node !== 'object') return
+    if (node.studentId && node.status) { ingest(node); return }
+    Object.values(node).forEach((slotOrStudent: any) => {
+      if (!slotOrStudent || typeof slotOrStudent !== 'object') return
+      if (slotOrStudent.studentId && slotOrStudent.status) { ingest(slotOrStudent); return }
+      Object.values(slotOrStudent).forEach((rec: any) => ingest(rec))
+    })
+  })
+  return Array.from(byStudent.values())
+}

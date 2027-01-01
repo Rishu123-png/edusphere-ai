@@ -20,6 +20,7 @@ import {
 } from '@/lib/attendance'
 import QRScanner from '@/components/QRScanner'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import { Camera, QrCode, Users, X, ShieldCheck, SwitchCamera, ScanFace, AlertTriangle, Clock, Wifi, WifiOff, UserPlus, Grid, Volume2, History as HistoryIcon, CalendarDays, Search, Download, Send, Lock, Sun } from 'lucide-react'
 import { get } from 'firebase/database'
 import {
@@ -1286,6 +1287,7 @@ const handleQrScan = async (scannedText: string) => {
     <PageHeader title="AI Attendance Vision" subtitle={`Smart Biometrics • QR • Real-Time Occupancy • ${todayIST()}`} />
 
     {/* Top Actions & Class Selector Bar */}
+<ScrollReveal>
     <div className="flex items-center justify-between gap-3 flex-wrap rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3 backdrop-blur-md">
       <div className="flex items-center gap-2">
         <span className={`px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 ${isOfflineMode ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}`}>
@@ -1298,14 +1300,16 @@ const handleQrScan = async (scannedText: string) => {
       </div>
       <div className="flex items-center gap-2">
         <span className="text-[12px] font-bold text-white/60">Class:</span>
-        <select value={classSel} onChange={e=>{setClassSel(e.target.value); setMarks({})}} className="h-10 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
+        <select value={classSel} onChange={e=>{setClassSel(e.target.value); setMarks({})}} className="h-10 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
           {!classOptions.length && <option value="">No classes yet</option>}
           {classOptions.map(opt => <option key={opt} value={opt} className="bg-[#0c1125]">{opt}</option>)}
         </select>
       </div>
     </div>
+</ScrollReveal>
 
     {/* Main Counter Banner */}
+<ScrollReveal>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <Card className="p-4 rounded-[22px] border-white/[0.08] bg-white/[0.04] backdrop-blur-md text-white">
         <div className="text-[11px] font-bold text-white/50 uppercase">Enrolled Students</div>
@@ -1328,7 +1332,9 @@ const handleQrScan = async (scannedText: string) => {
         <div className="text-[10px] text-rose-300/70 mt-0.5">Auto-queued parent alerts</div>
       </Card>
     </div>
+</ScrollReveal>
     {/* HOLIDAY / SUNDAY BLOCKER BANNER */}
+<ScrollReveal>
     {isHoliday && (
       <div className="p-4 rounded-[24px] bg-rose-500/15 border border-rose-400/40 text-rose-100 flex items-start gap-3">
         <CalendarDays size={22} className="shrink-0 mt-0.5"/>
@@ -1341,8 +1347,10 @@ const handleQrScan = async (scannedText: string) => {
         </div>
       </div>
     )}
+</ScrollReveal>
 
     {/* PERIOD / SUBJECT SELECTOR BAR (v2.9 subject-wise) */}
+<ScrollReveal>
     {!isHoliday && (() => {
       const sch: any = schedules[classSel]
       const slots: any[] = sch?.slots || []
@@ -1434,9 +1442,11 @@ const handleQrScan = async (scannedText: string) => {
         </Card>
       )
     })()}
+</ScrollReveal>
 
 <Tabs value={tab} onValueChange={setTab} className="w-full">
       {/* Mode selector — big tap-friendly button grid (no horizontal scroll!) */}
+<ScrollReveal>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
         {([
           { key: 'manual', label: 'Manual & Roster', icon: Users, color: 'from-indigo-500 to-violet-500' },
@@ -1463,10 +1473,12 @@ const handleQrScan = async (scannedText: string) => {
           )
         })}
       </div>
+</ScrollReveal>
 
       {/* TAB 1: MANUAL & ROSTER */}
       <TabsContent value="manual" className="mt-4">
         {/* Class-teacher Bunking Report (today): present in morning but absent in later periods */}
+<ScrollReveal>
         {canMarkMorning && periodIdx === -1 && (() => {
           const today = todayIST()
           const dayData: any = historyMap?.[today]?.[classSel]
@@ -1512,8 +1524,10 @@ const handleQrScan = async (scannedText: string) => {
             </Card>
           )
         })()}
+</ScrollReveal>
 
         {/* Bulk action shortcuts */}
+<ScrollReveal>
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <button onClick={() => {
             const prev = { ...marks }
@@ -1548,12 +1562,14 @@ const handleQrScan = async (scannedText: string) => {
             Reset
           </button>
         </div>
+</ScrollReveal>
         {/* Roster + sticky Save bar live in a single flex column so the
             padding at the bottom of the roster is sized to the Save bar,
             guaranteeing the LAST student's Present/Late/Absent buttons are
             never hidden behind the Save button on phones (the bug you saw:
             "1 student unmarked" toast firing because the bottom card was
             unreachable under the sticky Save). */}
+<ScrollReveal>
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-col gap-2.5 pb-[88px] md:pb-3">
             {students.map(s=>(
@@ -1619,8 +1635,10 @@ const handleQrScan = async (scannedText: string) => {
             </p>
           </div>
         </div>
+</ScrollReveal>
       </TabsContent>
 {/* TAB 2: AI SMART CAMERA */}
+<ScrollReveal>
       <TabsContent value="ai" className="mt-4 space-y-4">
         <Card className="ai-camera-card overflow-hidden rounded-[28px] border border-emerald-400/30 bg-[#0e1520] text-white shadow-xl">
           <div className="flex items-center justify-between px-5 pt-5">
@@ -1673,7 +1691,9 @@ const handleQrScan = async (scannedText: string) => {
           </CardContent>
         </Card>
       </TabsContent>
+</ScrollReveal>
       {/* TAB 3: QR SCANNER */}
+<ScrollReveal>
       <TabsContent value="qr" className="mt-4 space-y-4">
         {!showQrScanner ? (
           <Card className="p-8 text-center space-y-4 rounded-[26px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-md text-white shadow-lg">
@@ -1691,8 +1711,10 @@ const handleQrScan = async (scannedText: string) => {
           </div>
         )}
       </TabsContent>
+</ScrollReveal>
 
       {/* TAB 4: CLASSROOM OCCUPANCY & HEATMAP & AI ANALYTICS */}
+<ScrollReveal>
       <TabsContent value="heatmap" className="mt-4 space-y-4">
         <div className="grid md:grid-cols-3 gap-3.5">
           <Card className="p-4 rounded-[24px] border border-cyan-400/30 bg-gradient-to-br from-[#0e1624] to-[#131d2e] text-white">
@@ -1795,9 +1817,11 @@ const handleQrScan = async (scannedText: string) => {
           </div>
         </Card>
       </TabsContent>
+</ScrollReveal>
 
       {/* TAB 5: ATTENDANCE HISTORY */}
       <TabsContent value="history" className="mt-4 space-y-4">
+<ScrollReveal>
         <Card className="p-5 rounded-[26px] border border-violet-400/20 bg-gradient-to-br from-violet-500/10 to-indigo-500/10 backdrop-blur-md text-white shadow-lg">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
@@ -1815,20 +1839,20 @@ const handleQrScan = async (scannedText: string) => {
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-white/60 flex items-center gap-1"><Users size={12}/> Class</label>
-              <select value={histClass} onChange={e => setHistClass(e.target.value)} className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
+              <select value={histClass} onChange={e => setHistClass(e.target.value)} className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-base sm:text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
                 {!classOptions.length && <option value="" className="bg-[#0c1125]">No classes yet</option>}
                 {classOptions.map(opt => <option key={opt} value={opt} className="bg-[#0c1125]">{opt}</option>)}
               </select>
             </div>
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-white/60 flex items-center gap-1"><CalendarDays size={12}/> Subject</label>
-              <select value={histSubject} onChange={e => setHistSubject(e.target.value)} className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
+              <select value={histSubject} onChange={e => setHistSubject(e.target.value)} className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-base sm:text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
                 {subjectOptions.map(s => <option key={s} value={s} className="bg-[#0c1125]">{s}</option>)}
               </select>
             </div>
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-white/60">Date Range</label>
-              <select value={histRange} onChange={e => setHistRange(e.target.value as '7'|'30'|'90')} className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
+              <select value={histRange} onChange={e => setHistRange(e.target.value as '7'|'30'|'90')} className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-base sm:text-[13px] font-bold text-white outline-none focus:border-cyan-400/50">
                 <option value="7" className="bg-[#0c1125]">Last 7 days</option>
                 <option value="30" className="bg-[#0c1125]">Last 30 days</option>
                 <option value="90" className="bg-[#0c1125]">Last 90 days</option>
@@ -1840,7 +1864,7 @@ const handleQrScan = async (scannedText: string) => {
                 value={histSearch}
                 onChange={e => setHistSearch(e.target.value)}
                 placeholder="Name or Roll No."
-                className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-[13px] text-white placeholder-white/40 outline-none focus:border-cyan-400/50"
+                className="mt-1 w-full h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-base sm:text-[13px] text-white placeholder-white/40 outline-none focus:border-cyan-400/50"
               />
             </div>
           </div>
@@ -1865,8 +1889,10 @@ const handleQrScan = async (scannedText: string) => {
             </div>
           </div>
         </Card>
+</ScrollReveal>
 
         {/* Daily summary */}
+<ScrollReveal>
         {Object.keys(historyStats.byDate).length > 0 && (
           <Card className="p-4 rounded-[24px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-md text-white shadow-lg">
             <CardTitle className="text-[14px] font-bold mb-3 text-white">Daily Summary — {histClass} • {histSubject}</CardTitle>
@@ -1889,8 +1915,10 @@ const handleQrScan = async (scannedText: string) => {
             </div>
           </Card>
         )}
+</ScrollReveal>
 
         {/* Records table (scrollable) */}
+<ScrollReveal>
         <Card className="rounded-[24px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-md text-white shadow-lg overflow-hidden">
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <CardTitle className="text-[14px] font-bold text-white">Detailed Records</CardTitle>
@@ -1939,6 +1967,7 @@ const handleQrScan = async (scannedText: string) => {
             )}
           </div>
         </Card>
+</ScrollReveal>
       </TabsContent>
     </Tabs>
 
@@ -2186,7 +2215,7 @@ const handleQrScan = async (scannedText: string) => {
               value={quickRegisterForm.name}
               onChange={e => setQuickRegisterForm({...quickRegisterForm, name: e.target.value})}
               placeholder="e.g. Amit Kumar"
-              className="mt-1 w-full h-11 rounded-xl px-3.5 bg-black/50 border border-white/20 text-white text-sm outline-none focus:border-cyan-400"
+              className="mt-1 w-full h-11 rounded-xl px-3.5 bg-black/50 border border-white/20 text-white text-base sm:text-sm outline-none focus:border-cyan-400"
             />
           </div>
           <div>
@@ -2196,7 +2225,7 @@ const handleQrScan = async (scannedText: string) => {
               value={quickRegisterForm.rollNumber}
               onChange={e => setQuickRegisterForm({...quickRegisterForm, rollNumber: e.target.value})}
               placeholder="e.g. 104"
-              className="mt-1 w-full h-11 rounded-xl px-3.5 bg-black/50 border border-white/20 text-white text-sm outline-none focus:border-cyan-400"
+              className="mt-1 w-full h-11 rounded-xl px-3.5 bg-black/50 border border-white/20 text-white text-base sm:text-sm outline-none focus:border-cyan-400"
             />
           </div>
 <div className="flex justify-end gap-2 pt-2">

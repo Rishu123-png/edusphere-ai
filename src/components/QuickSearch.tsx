@@ -84,7 +84,7 @@ export default function QuickSearch() {
             <Search size={16} className="text-white/50" />
             <input autoFocus value={q} onChange={e=>setQ(e.target.value)}
               placeholder="Search by name, class, admission number…"
-              className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"/>
+              className="flex-1 bg-transparent text-base sm:text-sm text-white outline-none placeholder:text-white/40"/>
           </div>
           <div className="max-h-[50vh] overflow-y-auto p-2">
             {results.length === 0 && <div className="p-6 text-center text-white/40 text-xs">No matches.</div>}

@@ -146,7 +146,7 @@ export default function ParentPortalPage(){
                 <p className="mt-0.5 text-[10px] text-slate-400">Class {child.className}-{child.section} • Roll {child.rollNumber || child.admissionNumber || '—'}</p>
               </div>
               {linkedStudents.length > 1 && (
-                <select aria-label="Select child" value={child.id} onChange={event=>setSelectedChildId(event.target.value)} className="h-9 max-w-[100px] rounded-full border border-white/10 bg-white/5 px-2 text-[10px]">
+                <select aria-label="Select child" value={child.id} onChange={event=>setSelectedChildId(event.target.value)} className="h-9 max-w-[100px] rounded-full border border-white/10 bg-white/5 px-2 text-base sm:text-[10px]">
                   {linkedStudents.map(student=><option key={student.id} value={student.id}>{student.name}</option>)}
                 </select>
               )}

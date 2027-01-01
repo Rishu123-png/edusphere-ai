@@ -115,6 +115,13 @@ export default function LoginPage() {
     toast('Biometric access is available in the Android build through Capacitor.')
   }
 
+  const loginCardProps = {
+    email, setEmail, password, setPassword, name, setName,
+    schoolCode, setSchoolCode, showPass, setShowPass, loading,
+    handleLogin, handleSignup, handleBiometric, loginGoogle,
+    user, resetPassword, resendVerification,
+  }
+
   return (
     <ClickSpark sparkColor={['#22D3EE', '#A855F7']} sparkSize={7} sparkRadius={18} sparkCount={6} duration={400}>
     <div
@@ -494,32 +501,13 @@ export default function LoginPage() {
         </section>
 
         <section className="flex min-h-0 items-center justify-center">
-          <LoginCard
-            email={email} setEmail={setEmail}
-            password={password} setPassword={setPassword}
-            name={name} setName={setName}
-            schoolCode={schoolCode} setSchoolCode={setSchoolCode}
-            showPass={showPass} setShowPass={setShowPass}
-            loading={loading} handleLogin={handleLogin} handleSignup={handleSignup}
-            handleBiometric={handleBiometric} loginGoogle={loginGoogle}
-            user={user} resetPassword={resetPassword} resendVerification={resendVerification}
-          />
+          <LoginCard {...loginCardProps} />
         </section>
       </div>
 
       {/* ====== MOBILE CARD ====== */}
       <div className="relative z-10 flex w-full max-w-[480px] flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
-        <LoginCard
-          email={email} setEmail={setEmail}
-          password={password} setPassword={setPassword}
-          name={name} setName={setName}
-          schoolCode={schoolCode} setSchoolCode={setSchoolCode}
-          showPass={showPass} setShowPass={setShowPass}
-          loading={loading} handleLogin={handleLogin} handleSignup={handleSignup}
-          handleBiometric={handleBiometric} loginGoogle={loginGoogle}
-          user={user} resetPassword={resetPassword} resendVerification={resendVerification}
-          mobile
-        />
+        <LoginCard {...loginCardProps} mobile />
       </div>
 
       {/* Bottom shield + horizon */}
@@ -641,7 +629,7 @@ function LoginCard(p: LoginCardProps) {
               <div className="relative">
                 <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
                 <Input
-                  className="h-14 rounded-2xl border-white/10 bg-white/5 pl-11 text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
+                  className="h-14 rounded-2xl border-white/10 bg-white/5 pl-11 text-base sm:text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
                   type="email"
                   value={p.email}
                   onChange={e => p.setEmail(e.target.value)}
@@ -657,7 +645,7 @@ function LoginCard(p: LoginCardProps) {
               <div className="relative">
                 <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
                 <Input
-                  className="h-14 rounded-2xl border-white/10 bg-white/5 pl-11 pr-12 text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
+                  className="h-14 rounded-2xl border-white/10 bg-white/5 pl-11 pr-12 text-base sm:text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
                   type={p.showPass ? 'text' : 'password'}
                   value={p.password}
                   onChange={e => p.setPassword(e.target.value)}
@@ -757,7 +745,7 @@ function LoginCard(p: LoginCardProps) {
             <div className="space-y-1.5">
               <Label className="text-[13px] font-medium text-white/70">Full name</Label>
               <Input
-                className="h-14 rounded-2xl border-white/10 bg-white/5 text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
+                className="h-14 rounded-2xl border-white/10 bg-white/5 text-base sm:text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
                 value={p.name}
                 onChange={e => p.setName(e.target.value)}
                 required
@@ -768,7 +756,7 @@ function LoginCard(p: LoginCardProps) {
             <div className="space-y-1.5">
               <Label className="text-[13px] font-medium text-white/70">Email address</Label>
               <Input
-                className="h-14 rounded-2xl border-white/10 bg-white/5 text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
+                className="h-14 rounded-2xl border-white/10 bg-white/5 text-base sm:text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
                 type="email"
                 value={p.email}
                 onChange={e => p.setEmail(e.target.value)}
@@ -781,7 +769,7 @@ function LoginCard(p: LoginCardProps) {
               <Label className="text-[13px] font-medium text-white/70">Password</Label>
               <div className="relative">
                 <Input
-                  className="h-14 rounded-2xl border-white/10 bg-white/5 pr-12 text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
+                  className="h-14 rounded-2xl border-white/10 bg-white/5 pr-12 text-base sm:text-[15px] placeholder:text-white/30 focus:border-cyan-400/40"
                   type={p.showPass ? 'text' : 'password'}
                   value={p.password}
                   onChange={e => p.setPassword(e.target.value)}
@@ -803,7 +791,7 @@ function LoginCard(p: LoginCardProps) {
             <div className="space-y-1.5">
               <Label className="text-[13px] font-medium text-white/70">Teacher invite code <span className="text-white/40 font-normal">(optional)</span></Label>
               <Input
-                className="h-12 rounded-2xl border-white/10 bg-white/5 font-mono uppercase tracking-wider text-[14px] placeholder:text-white/30"
+                className="h-12 rounded-2xl border-white/10 bg-white/5 font-mono uppercase tracking-wider text-base sm:text-[14px] placeholder:text-white/30"
                 value={p.schoolCode}
                 onChange={e => p.setSchoolCode(e.target.value.toUpperCase())}
                 placeholder="EDU-XXXXXX"

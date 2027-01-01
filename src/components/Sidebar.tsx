@@ -101,7 +101,7 @@ export default function Sidebar() {
                   <NavLink
                     to={item.to}
                     onPointerMove={spotlight}
-                    className="group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 outline-none transition-transform duration-200 hover:translate-x-0.5 focus-visible:ring-2 focus-visible:ring-indigo-500/60"
+                    className="group side-link relative flex items-center gap-3 rounded-2xl px-3 py-2.5 outline-none transition-transform duration-200 hover:translate-x-0.5 focus-visible:ring-2 focus-visible:ring-indigo-500/60"
                   >
                     {({ isActive }) => (
                       <>

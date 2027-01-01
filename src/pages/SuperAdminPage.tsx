@@ -3,6 +3,7 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import { db } from '@/lib/firebase'
 import { ref, onValue } from 'firebase/database'
 
@@ -31,6 +32,7 @@ export default function SuperAdminPage(){
 
   return <div className="page-container space-y-4">
     <PageHeader title="Super Admin" subtitle="Global • All schools • Live Firebase counts" />
+<ScrollReveal>
     <div className="grid md:grid-cols-3 gap-3">
       <Card className="rounded-[20px] bg-gradient-to-br from-zinc-900 to-zinc-800 text-white border-0">
         <CardTitle className="text-white">Schools</CardTitle>
@@ -45,9 +47,12 @@ export default function SuperAdminPage(){
         <CardContent className="text-[12px]">RBAC actions should be written to /logs for audit.</CardContent>
       </Card>
     </div>
+</ScrollReveal>
 
     <Card className="rounded-[24px]">
+<ScrollReveal>
       <CardTitle>Registered Schools</CardTitle>
+</ScrollReveal>
       <CardContent className="space-y-2 text-[13px]">
         {schools.map(s=>(
           <div key={s.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-zinc-800">
@@ -63,7 +68,9 @@ export default function SuperAdminPage(){
     </Card>
 
     <Card className="rounded-[24px]">
+<ScrollReveal>
       <CardTitle>Teacher Password Management</CardTitle>
+</ScrollReveal>
       <CardContent className="space-y-3 text-[13px]">
         <p>Use Firebase Auth password reset for teachers. Bulk tooling can be wired to selected teacher emails.</p>
         <Button size="sm" variant="gradient" className="rounded-full" onClick={()=>toast('Select teachers and use Firebase reset email flow from Teachers page invites.')}>Open Reset Guidance</Button>

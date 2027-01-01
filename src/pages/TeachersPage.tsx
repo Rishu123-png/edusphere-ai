@@ -12,6 +12,7 @@ import { generateId, generateSchoolCode } from '@/lib/utils'
 import { useSchool } from '@/contexts/SchoolContext'
 import { useAuth } from '@/contexts/AuthContext'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import { Mail, Plus, Trash2, Edit2, Send, Copy } from 'lucide-react'
 
 type TeacherRecord = {
@@ -238,6 +239,7 @@ export default function TeachersPage(){
       ) : null
     } />
 
+<ScrollReveal>
     <Card className="rounded-[24px] border-indigo-100 dark:border-indigo-900/30 bg-gradient-to-br from-indigo-50/50 to-violet-50/50 dark:from-indigo-950/20 dark:to-violet-950/20">
       <CardTitle className="flex items-center gap-2"><Mail size={18}/> Invite via School Code</CardTitle>
       <CardContent className="flex flex-wrap gap-3 items-end">
@@ -252,7 +254,9 @@ export default function TeachersPage(){
         <div className="w-full text-[13px] text-muted-foreground">School Code: <b className="text-indigo-600 font-mono text-[15px]">{school?.code || 'EDU-XXXXXX'}</b> • Opens Gmail draft automatically; admin only has to press Send</div>
       </CardContent>
     </Card>
+</ScrollReveal>
 
+<ScrollReveal>
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
       {teachers.map((teacher, index)=>(
         <Card key={teacher.id || index} className="rounded-[20px] hover:shadow-lg transition-all">
@@ -284,5 +288,6 @@ export default function TeachersPage(){
       ))}
       {!teachers.length && <Card className="col-span-full p-10 text-center text-muted-foreground rounded-[20px]">No teachers yet – invite via school code.</Card>}
     </div>
+</ScrollReveal>
   </div>
 }

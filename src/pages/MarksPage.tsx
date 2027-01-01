@@ -18,6 +18,7 @@ import {
 } from '@/lib/utils'
 import { toast } from 'sonner'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import {
   Award,
   TrendingUp,
@@ -837,21 +838,22 @@ export default function MarksPage() {
 
 
     {/* === CONTROLS === */}
+<ScrollReveal>
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-md p-3 space-y-3">
       <div className="flex gap-2 flex-wrap">
         <select value={classSel} onChange={e=>setClassSel(e.target.value)}
-          className="flex-1 min-w-[130px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-semibold text-white outline-none focus:border-cyan-400/50">
+          className="flex-1 min-w-[130px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-semibold text-white outline-none focus:border-cyan-400/50">
           {!classOptions.length && <option value="" className="bg-[#0c1125]">No classes</option>}
           {classOptions.map(o => <option key={o} value={o} className="bg-[#0c1125]">{o}</option>)}
         </select>
         <select value={subject} onChange={e=>setSubject(e.target.value)}
-          className="flex-1 min-w-[130px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-semibold text-white outline-none focus:border-cyan-400/50">
+          className="flex-1 min-w-[130px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-semibold text-white outline-none focus:border-cyan-400/50">
           {teacherSubjects.map(s => <option key={s} value={s} className="bg-[#0c1125]">{s}</option>)}
           {isAdmin && DEFAULT_SUBJECTS.filter(s=>!teacherSubjects.includes(s)).map(s =>
             <option key={s} value={s} className="bg-[#0c1125]">{s}</option>)}
         </select>
         <select value={exam} onChange={e=>setExam(e.target.value as ExamType)}
-          className="flex-1 min-w-[130px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-semibold text-white outline-none focus:border-cyan-400/50">
+          className="flex-1 min-w-[130px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-semibold text-white outline-none focus:border-cyan-400/50">
           {EXAM_OPTIONS.map(e => <option key={e} value={e} className="bg-[#0c1125]">{EXAM_LABELS[e]}</option>)}
         </select>
         <div className="flex items-center gap-2 h-11 rounded-full px-3 bg-white/10 border border-white/15">
@@ -859,7 +861,7 @@ export default function MarksPage() {
           <input type="number" min={10} max={200} value={maxMarks}
             onChange={e=>{ const v = Number(e.target.value); setMaxMarks(Number.isFinite(v) && v > 0 ? v : 80) }}
             onBlur={()=>setMaxMarks(Math.max(10, Math.min(200, Math.round(maxMarks)||80)))}
-            className="w-14 bg-transparent text-white font-bold text-[13px] outline-none text-center"/>
+            className="w-14 bg-transparent text-white font-bold text-base sm:text-[13px] outline-none text-center"/>
         </div>
         <Button variant="ghost" size="sm" className="h-11 rounded-full text-white/70 hover:bg-white/10" onClick={()=>setShowWeights(v=>!v)}>
           <BarChart3 size={15} className="mr-1"/> Weightings
@@ -875,7 +877,7 @@ export default function MarksPage() {
                 <label className="text-[11px] text-white/70 w-20 truncate">{EXAM_LABELS[e]}</label>
                 <input type="number" min={0} max={70} value={weights[e]}
                   onChange={ev=>setWeights(w=>({...w, [e]:Number(ev.target.value)||0}))}
-                  className="flex-1 h-8 rounded-lg bg-white/10 border border-white/10 px-2 text-white text-[12px] text-center"/>
+                  className="flex-1 h-8 rounded-lg bg-white/10 border border-white/10 px-2 text-white text-base sm:text-[12px] text-center"/>
                 <span className="text-[11px] text-white/40">%</span>
               </div>
             ))}
@@ -912,8 +914,10 @@ export default function MarksPage() {
         </div>
       </div>
     </div>
+</ScrollReveal>
 
     {/* === KPI ROW === */}
+<ScrollReveal>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <Card className="p-4 rounded-[22px] border-cyan-400/20 bg-cyan-500/10 backdrop-blur-md text-white">
         <div className="text-[11px] font-bold text-cyan-300 uppercase flex items-center gap-1"><Users size={12}/> Entered</div>
@@ -974,8 +978,10 @@ export default function MarksPage() {
         </Button>
       </Card>
     </div>
+</ScrollReveal>
 
     {/* === STUDENT ROSTER (marks entry) === */}
+<ScrollReveal>
     <Card className="rounded-[24px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-md overflow-hidden">
       <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
         <CardTitle className="text-[14px] text-white flex items-center gap-2"><BookOpen size={15} className="text-cyan-300"/> {classSel} • {subject} • {EXAM_LABELS[exam]} (out of {maxMarks})</CardTitle>
@@ -1076,7 +1082,7 @@ export default function MarksPage() {
                   <Input placeholder="Custom remark…" value={r.remarks||''}
                     onChange={e=>canEdit && setMark(s.id, { remarks: e.target.value })}
                     readOnly={!canEdit}
-                    className="h-9 rounded-xl bg-white/5 border-white/10 text-white text-[12px]"/>
+                    className="h-9 rounded-xl bg-white/5 border-white/10 text-white text-base sm:text-[12px]"/>
                   <div className="flex items-center gap-2 flex-wrap pt-1">
                     <Button size="sm" variant="outline" className="h-8 rounded-full text-[11px] border-white/10 bg-white/5 text-white/80"
                       onClick={()=>pdfOne(s)}>
@@ -1134,8 +1140,10 @@ export default function MarksPage() {
         </div>
       )}
     </Card>
+</ScrollReveal>
 
     {/* === BOTTOM CARDS: TOPPERS + AT RISK + CGPA TABLE === */}
+<ScrollReveal>
     <div className="grid md:grid-cols-2 gap-3">
       <Card className="rounded-[22px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-md p-4 text-white">
         <CardTitle className="text-[14px] flex items-center gap-2 mb-3"><Award size={16} className="text-amber-300"/> Top Performers</CardTitle>
@@ -1239,28 +1247,30 @@ export default function MarksPage() {
         </div>
       </Card>
     )}
+</ScrollReveal>
     </>} {/* end pageTab==='entry' */}
 
     {pageTab === 'history' && <>
       {/* History filters */}
+<ScrollReveal>
       <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-md p-3 space-y-3">
       <div className="flex gap-2 flex-wrap">
         <select value={histClass} onChange={e=>setHistClass(e.target.value)}
-          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-semibold text-white outline-none">
+          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-semibold text-white outline-none">
           <option value="" className="bg-[#0c1125]">All Classes</option>
           {classOptions.map(o => <option key={o} value={o} className="bg-[#0c1125]">{o}</option>)}
         </select>
         <select value={histSubject} onChange={e=>setHistSubject(e.target.value)}
-          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-semibold text-white outline-none">
+          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-semibold text-white outline-none">
           {subjectOptions.map(s => <option key={s} value={s} className="bg-[#0c1125]">{s}</option>)}
         </select>
         <select value={histExam} onChange={e=>setHistExam(e.target.value as any)}
-          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-semibold text-white outline-none">
+          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-semibold text-white outline-none">
           <option value="all" className="bg-[#0c1125]">All Exams</option>
           {EXAM_OPTIONS.map(e => <option key={e} value={e} className="bg-[#0c1125]">{EXAM_LABELS[e]}</option>)}
         </select>
         <select value={histRange} onChange={e=>setHistRange(e.target.value as any)}
-          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-[13px] font-semibold text-white outline-none">
+          className="flex-1 min-w-[140px] h-11 rounded-full px-4 bg-white/10 border border-white/15 text-base sm:text-[13px] font-semibold text-white outline-none">
           <option value="7" className="bg-[#0c1125]">Last 7 days</option>
           <option value="30" className="bg-[#0c1125]">Last 30 days</option>
           <option value="90" className="bg-[#0c1125]">Last 90 days</option>
@@ -1271,15 +1281,17 @@ export default function MarksPage() {
           <div className="flex items-center gap-2 h-11 flex-1 min-w-[200px] rounded-full px-4 bg-white/10 border border-white/15">
             <Search size={15} className="text-white/50"/>
             <input value={histSearch} onChange={e=>setHistSearch(e.target.value)} placeholder="Search student name…"
-              className="flex-1 bg-transparent text-white text-[13px] outline-none placeholder:text-white/40"/>
+              className="flex-1 bg-transparent text-white text-base sm:text-[13px] outline-none placeholder:text-white/40"/>
           </div>
           <Button variant="outline" size="sm" className="h-11 rounded-full border-white/10 bg-white/5 text-white" onClick={histExportCsv}>
             <Download size={14} className="mr-1"/> CSV
           </Button>
         </div>
       </div>
+</ScrollReveal>
 
       {/* History stats */}
+<ScrollReveal>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <Card className="p-4 rounded-[22px] border-cyan-400/20 bg-cyan-500/10 backdrop-blur-md text-white">
           <div className="text-[11px] font-bold text-cyan-300 uppercase">Records</div>
@@ -1298,8 +1310,10 @@ export default function MarksPage() {
           <div className="text-[24px] font-black text-rose-300 mt-1">{histStats.absent}</div>
         </Card>
       </div>
+</ScrollReveal>
 
       {/* Records list */}
+<ScrollReveal>
       <Card className="rounded-[24px] border border-white/[0.08] bg-white/[0.04] backdrop-blur-md overflow-hidden">
         <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
           <CardTitle className="text-[14px] text-white flex items-center gap-2"><CalendarDays size={15} className="text-cyan-300"/> Saved Marks History</CardTitle>
@@ -1363,6 +1377,7 @@ export default function MarksPage() {
           })}
         </div>
       </Card>
+</ScrollReveal>
     </>}
 
     {/* Edit dialog */}
@@ -1383,14 +1398,14 @@ export default function MarksPage() {
                   <label className="text-[11px] font-bold text-white/60">Marks obtained</label>
                   <input type="number" min={0} max={editMax} value={editStatus ? '' : editMarks} disabled={!!editStatus}
                     onChange={e=>setEditMarks(parseMarkInput(e.target.value))}
-                    className="mt-1 w-full h-11 rounded-xl bg-white/10 border border-white/15 px-3 text-white font-bold outline-none"/>
+                    className="mt-1 w-full h-11 rounded-xl bg-white/10 border border-white/15 px-3 text-base sm:text-[13px] text-white font-bold outline-none"/>
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-white/60">Out of (max)</label>
                   <input type="number" min={5} max={300} value={editMax} disabled={!!editStatus}
                     onChange={e=>{ const v = Number(e.target.value); setEditMax(Number.isFinite(v) && v > 0 ? v : 100) }}
                     onBlur={()=>setEditMax(Math.max(5, Math.min(300, Math.round(editMax)||100)))}
-                    className="mt-1 w-full h-11 rounded-xl bg-white/10 border border-white/15 px-3 text-white font-bold outline-none"/>
+                    className="mt-1 w-full h-11 rounded-xl bg-white/10 border border-white/15 px-3 text-base sm:text-[13px] text-white font-bold outline-none"/>
                 </div>
               </div>
               <div>
@@ -1413,7 +1428,7 @@ export default function MarksPage() {
               <div>
                 <label className="text-[11px] font-bold text-white/60">Remarks</label>
                 <input value={editRemarks} onChange={e=>setEditRemarks(e.target.value)} placeholder="e.g. Excellent performance"
-                  className="mt-1 w-full h-11 rounded-xl bg-white/10 border border-white/15 px-3 text-white outline-none placeholder:text-white/30"/>
+                  className="mt-1 w-full h-11 rounded-xl bg-white/10 border border-white/15 px-3 text-base sm:text-[13px] text-white outline-none placeholder:text-white/30"/>
               </div>
               {typeof editMarks === 'number' && !editStatus && (
                 <div className="flex items-center gap-2 rounded-xl bg-cyan-500/10 border border-cyan-400/20 px-3 py-2 text-[11px] text-cyan-200">

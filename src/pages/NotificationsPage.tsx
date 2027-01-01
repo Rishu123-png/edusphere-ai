@@ -3,6 +3,7 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import { Bell, AlertTriangle, FileWarning, Users } from 'lucide-react'
 import { db } from '@/lib/firebase'
 import { ref, onValue, update } from 'firebase/database'
@@ -41,6 +42,7 @@ export default function NotificationsPage(){
 
   return <div className="page-container space-y-4">
     <PageHeader title="Notifications" subtitle="Smart alerts from your school activity" />
+<ScrollReveal>
     <div className="grid gap-3">
       {notifs.map((n, index)=>(
         <Card key={n.id} className="notification-card rounded-[20px]" style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}>
@@ -64,9 +66,12 @@ export default function NotificationsPage(){
         </Card>
       )}
     </div>
+</ScrollReveal>
+<ScrollReveal>
     <Card className="rounded-[20px] bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-950/20 dark:to-indigo-950/20 border-violet-100 dark:border-violet-900/30">
       <CardTitle>Auto Rule</CardTitle>
       <CardContent className="text-[13px] text-muted-foreground">Students below 75% attendance can be flagged for parent WhatsApp follow-up from the WhatsApp page using real absent records.</CardContent>
     </Card>
+</ScrollReveal>
   </div>
 }

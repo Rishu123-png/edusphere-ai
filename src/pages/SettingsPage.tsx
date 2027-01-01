@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSchool } from '@/contexts/SchoolContext'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import { Moon, Sun, School, Bell, User, Palette, ShieldCheck, Mail, Phone, Sparkles, FileDown, IdCard, Award, FileText, ImageUp, Download, Upload, Database, PenLine } from 'lucide-react'
 import { toast } from 'sonner'
 import { getFriendlyError } from '@/lib/errors'
@@ -275,6 +276,7 @@ export default function SettingsPage(){
   return <div className="page-container space-y-4 pb-12">
     <PageHeader title="Settings" subtitle="Theme • School • Notifications • Account" />
 
+<ScrollReveal>
     <Card className="overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-violet-500/15 via-indigo-500/10 to-cyan-500/15 text-white">
       <CardContent className="p-5 md:p-6 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div>
@@ -298,10 +300,13 @@ export default function SettingsPage(){
         </div>
       </CardContent>
     </Card>
+</ScrollReveal>
 
     <div className="grid gap-4 lg:grid-cols-[1.05fr_.95fr]">
       <Card className="rounded-[26px]">
+<ScrollReveal>
         <CardTitle className="flex items-center gap-2"><Palette size={18}/> Appearance</CardTitle>
+</ScrollReveal>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <button onClick={()=>setTheme('dark')}
@@ -346,7 +351,9 @@ export default function SettingsPage(){
 
       <div className="grid gap-4">
         <Card className="rounded-[26px]">
+<ScrollReveal>
           <CardTitle className="flex items-center gap-2"><School size={18}/> School</CardTitle>
+</ScrollReveal>
           <CardContent className="space-y-3 text-[13px]">
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <p className="font-black text-[17px] text-white">{school?.name || 'No school linked'}</p>
@@ -374,7 +381,9 @@ export default function SettingsPage(){
         </Card>
 
         <Card className="rounded-[26px]">
+<ScrollReveal>
           <CardTitle className="flex items-center gap-2"><ImageUp size={18}/> School Branding</CardTitle>
+</ScrollReveal>
           <CardContent className="space-y-4 text-[13px]">
             <p className="text-[11px] text-white/60">Upload your school logo and principal signature. They appear on ID cards, TCs, merit lists and report cards automatically.</p>
             <div className="grid grid-cols-2 gap-3">
@@ -428,7 +437,9 @@ export default function SettingsPage(){
         </Card>
 
         <Card className="rounded-[26px]">
+<ScrollReveal>
           <CardTitle className="flex items-center gap-2"><Database size={18}/> Backup & Restore</CardTitle>
+</ScrollReveal>
           <CardContent className="space-y-3 text-[13px]">
             <p className="text-[11px] text-white/60">Download a full copy of your school data (students, marks, attendance, timetable, teachers, notifications) as a JSON file. Keep it on Google Drive / your laptop. Restore from the same file if anything goes wrong.</p>
             <input ref={restoreInputRef} type="file" accept=".json,application/json" className="hidden" onChange={restoreSchool} />
@@ -449,7 +460,9 @@ export default function SettingsPage(){
         </Card>
 
         <Card className="rounded-[26px]">
+<ScrollReveal>
           <CardTitle className="flex items-center gap-2"><Bell size={18}/> Notifications</CardTitle>
+</ScrollReveal>
           <CardContent className="space-y-3 text-[13px]">
             {[
               { title: 'Attendance reminders', icon: Bell, desc: 'Daily nudges for class attendance completion.' },
@@ -477,7 +490,9 @@ export default function SettingsPage(){
 
     <div className="grid gap-4 md:grid-cols-2">
       <Card className="rounded-[26px]">
+<ScrollReveal>
         <CardTitle className="flex items-center gap-2"><User size={18}/> Account</CardTitle>
+</ScrollReveal>
         <CardContent className="space-y-4 text-[13px]">
           <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-lg shadow">{profile?.displayName?.[0] || profile?.email?.[0] || 'U'}</div>
@@ -509,6 +524,7 @@ export default function SettingsPage(){
         </CardContent>
       </Card>
 
+<ScrollReveal>
       <Card className="rounded-[26px] overflow-hidden border border-indigo-500/25 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-lg">
         <CardContent className="p-5 md:p-6 space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[.18em]">
@@ -533,7 +549,7 @@ export default function SettingsPage(){
               <>
                 <div className="flex items-center gap-2">
                   <select value={idClassSel} onChange={e=>setIdClassSel(e.target.value)}
-                    className="flex-1 h-10 rounded-full bg-white/15 border border-white/20 dark:bg-white/15 bg-slate-100 text-slate-900 dark:text-white px-3 text-[12px] outline-none">
+                    className="flex-1 h-10 rounded-full bg-white/15 border border-white/20 dark:bg-white/15 bg-slate-100 text-slate-900 dark:text-white px-3 text-base sm:text-[12px] outline-none">
                     {classOptions.map(c => <option key={c} value={c}>{c}</option>)}
                     <option value="">All classes</option>
                   </select>
@@ -550,6 +566,7 @@ export default function SettingsPage(){
           <div className="text-[11px] text-white/60">Crafted by Rishu Jaswar • v2.9</div>
         </CardContent>
       </Card>
+</ScrollReveal>
     </div>
   </div>
 }

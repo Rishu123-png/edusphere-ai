@@ -4,9 +4,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import { CalendarDays, PartyPopper, Plus, Trash2, Pencil } from 'lucide-react'
 import { db } from '@/lib/firebase'
-import { ref, onValue, set, remove, push, update } from 'firebase/database'
+import { ref, set, remove, push, update } from 'firebase/database'
+import { useSchoolList } from '@/lib/hooks'
 import { useSchool } from '@/contexts/SchoolContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'sonner'
@@ -17,22 +19,12 @@ export default function CalendarPage(){
   const { profile, isSchoolAdmin } = useAuth() as any
   const isAdmin = isSchoolAdmin || profile?.role === 'super_admin'
 
-  const [events, setEvents] = useState<any[]>([])
+  const events = useSchoolList(schoolId, 'events', (rows: any[]) => rows.sort((a: any, b: any) => String(a.date || '').localeCompare(String(b.date || ''))))
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<any>(null)
   const [form, setForm] = useState({ title: '', date: todayIST(), type: 'holiday', note: '' })
 
-  useEffect(()=>{
-    if(!schoolId){ setEvents([]); return }
-    const unsub = onValue(ref(db, `schools/${schoolId}/events`), snap=>{
-      const v = snap.val() || {}
-      const list = Object.entries(v)
-        .map(([id, e]:any)=>({ id, ...e }))
-        .sort((a:any,b:any)=> String(a.date||'').localeCompare(String(b.date||'')))
-      setEvents(list)
-    })
-    return ()=>unsub()
-  }, [schoolId])
+
 
   const today = todayIST()
   const todayHoliday = useMemo(
@@ -134,6 +126,7 @@ export default function CalendarPage(){
     )}
 
     {isAdmin && open && (
+<ScrollReveal>
       <Card className="rounded-[24px] border-indigo-100 dark:border-indigo-900/40">
         <CardTitle>{editing ? 'Edit event' : 'Add holiday / event'}</CardTitle>
         <CardContent className="space-y-3">
@@ -175,8 +168,10 @@ export default function CalendarPage(){
           </div>
         </CardContent>
       </Card>
+</ScrollReveal>
     )}
 
+<ScrollReveal>
     <div className="grid md:grid-cols-2 gap-3">
       <Card className="rounded-[24px]">
         <CardTitle className="flex items-center gap-2"><CalendarDays size={18}/> School Calendar</CardTitle>
@@ -226,5 +221,6 @@ export default function CalendarPage(){
         </CardContent>
       </Card>
     </div>
+</ScrollReveal>
   </div>
 }

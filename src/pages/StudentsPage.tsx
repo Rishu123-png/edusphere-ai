@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { db } from '@/lib/firebase'
-import { ref, onValue, update, remove, push, set } from 'firebase/database'
+import { ref, update, remove, push, set } from 'firebase/database'
+import { useStudents } from '@/lib/hooks'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSchool } from '@/contexts/SchoolContext'
 import { generateId, whatsappUrl } from '@/lib/utils'
@@ -15,6 +16,7 @@ import { toast } from 'sonner'
 import { getFriendlyError } from '@/lib/errors'
 import { QRCodeSVG } from 'qrcode.react'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import MyTeachersPanel from '@/components/mobile/MyTeachersPanel'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, Plus, Edit2, Trash2, Download, Upload, Camera, ImageUp, ScanFace, Smile, Eye, CheckCircle2, ShieldCheck, AlertCircle, Sparkles, Brain, Users, UserCheck, UserX, Cpu, Filter, X, QrCode, MoreHorizontal, ChevronRight, Send, Copy, MessageCircle, Mail } from 'lucide-react'
@@ -26,7 +28,7 @@ type Student = any
 export default function StudentsPage(){
   const { profile, isSchoolAdmin } = useAuth() as any
   const { schoolId, school } = useSchool()
-  const [students, setStudents] = useState<Student[]>([])
+  const students = useStudents(schoolId)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<any>(null)
@@ -58,14 +60,7 @@ export default function StudentsPage(){
   const isTeacher = profile?.role === 'teacher'
   const canManage = isAdmin || isTeacher
 
-  useEffect(()=>{
-    const r = ref(db, schoolId ? `schools/${schoolId}/students` : 'students')
-    const unsub = onValue(r, snap=>{
-      const v = snap.val() || {}
-      setStudents(Object.entries(v).map(([id, s]:any)=> ({id, ...s})))
-    })
-    return ()=>unsub()
-  }, [schoolId])
+
 
   const assignedClasses = Array.isArray(profile?.assignedClasses) ? profile.assignedClasses : []
   const classTeacherOf = profile?.classTeacherOf ? [profile.classTeacherOf] : []
@@ -642,6 +637,7 @@ export default function StudentsPage(){
       }/>
 
       {/* ===== PARENTS ON WHATSAPP CARD (visible to admin/teacher) ===== */}
+<ScrollReveal>
       {canManage && (
         <Card className="rounded-[24px] border-emerald-400/20 bg-gradient-to-br from-emerald-500/10 via-cyan-500/10 to-violet-500/10 text-white overflow-hidden">
           <CardContent className="p-4 md:p-5">
@@ -671,6 +667,7 @@ export default function StudentsPage(){
           </CardContent>
         </Card>
       )}
+</ScrollReveal>
 
         {/* Mobile FABs (Import + Add) */}
       {canManage && isAdmin && (
@@ -829,6 +826,7 @@ export default function StudentsPage(){
         </Dialog>
       )}
 {/* ===== STATISTICS CARDS ===== */}
+<ScrollReveal>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -893,8 +891,10 @@ export default function StudentsPage(){
           <div className="text-[12px] text-white/50 mt-1 font-medium">Classes</div>
         </motion.div>
       </div>
+</ScrollReveal>
 
       {/* ===== SEARCH + FILTER ===== */}
+<ScrollReveal>
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -952,8 +952,10 @@ export default function StudentsPage(){
           </button>
         </div>
       </motion.div>
+</ScrollReveal>
 
       {/* ===== STUDENT CARDS ===== */}
+<ScrollReveal>
       <div className="grid gap-3 md:hidden">
         <AnimatePresence mode="popLayout">
           {filtered.map((s:any, i: number)=>(
@@ -1063,8 +1065,10 @@ export default function StudentsPage(){
           </motion.div>
         )}
       </div>
+</ScrollReveal>
 
       {/* ===== DESKTOP TABLE ===== */}
+<ScrollReveal>
       <div className="hidden md:block card-premium overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -1143,6 +1147,7 @@ export default function StudentsPage(){
           </table>
         </div>
       </div>
+</ScrollReveal>
 
       {/* Teacher Panel */}
       {isTeacher && <MyTeachersPanel/>}

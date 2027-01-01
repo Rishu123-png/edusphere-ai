@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -31,6 +31,13 @@ import StarBorder from '@/components/react-bits/StarBorder'
 import LandingNav from '@/components/landing/LandingNav'
 import HeroShowcase from '@/components/landing/HeroShowcase'
 import Tilt from '@/components/landing/Tilt'
+import ScrollReveal from '@/components/ScrollReveal'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const ThreeHero = lazy(() => import('@/components/ThreeHero'))
 import heroLoopVideo from '@/assets/hero-videos/hero-loop.mp4'
 import heroPoster from '@/assets/hero-options/option-a-school-photo.jpg'
 import { useReducedMotion } from 'motion/react'
@@ -125,6 +132,21 @@ export default function HomePage() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
+  // Hero background parallax (GSAP scrub, desktop + mobile, reduced-motion safe)
+  const heroBgRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = heroBgRef.current
+    if (reduceMotion || !el?.parentElement) return
+    const ctx = gsap.context(() => {
+      gsap.to(el, {
+        y: 70,
+        ease: 'none',
+        scrollTrigger: { trigger: el.parentElement as HTMLElement, start: 'top top', end: 'bottom top', scrub: true },
+      })
+    })
+    return () => ctx.revert()
+  }, [reduceMotion])
+
   const moduleIcons: GlassIconsItem[] = [
     { icon: <ScanFace size={26} />, label: 'Attendance', color: '#22D3EE', href: entry },
     { icon: <Users size={26} />, label: 'Students', color: '#6366F1', href: entry },
@@ -144,12 +166,12 @@ export default function HomePage() {
       duration={460}
       easing="ease-out"
     >
-      <div className="landing-root relative min-h-screen overflow-x-hidden bg-[#050816] text-white">
+      <div className="landing-root relative min-h-[100dvh] overflow-x-hidden bg-[#050816] text-white">
         <LandingNav />
 
         {/* ================= HERO ================= */}
         <section className="relative isolate overflow-hidden pb-24 pt-[112px] sm:pt-[140px] lg:pb-32">
-          <div className="pointer-events-none absolute inset-0 -z-10">
+          <div ref={heroBgRef} className="pointer-events-none absolute inset-0 -z-10 scale-[1.15]">
             {reduceMotion ? (
               <img src={heroPoster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-75" />
             ) : (
@@ -177,6 +199,9 @@ export default function HomePage() {
               direction="top"
               opacity={0.35}
             />)}
+            <Suspense fallback={null}>
+              <ThreeHero className="absolute inset-0 opacity-75 mix-blend-screen" />
+            </Suspense>
             <div
               className="absolute inset-0"
               style={{
@@ -281,6 +306,7 @@ export default function HomePage() {
         </div>
 
         <section id="impact" className="relative border-y border-white/[0.08] bg-white/[0.02] py-10">
+          <ScrollReveal>
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-5 sm:px-8 lg:grid-cols-4">
             {[
               { to: 0.4, decimals: 1, suffix: 's', label: 'Average face match', sub: 'Instant roll call' },
@@ -297,6 +323,7 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          </ScrollReveal>
         </section>
 
         {/* ================= FEATURES ================= */}
@@ -313,6 +340,7 @@ export default function HomePage() {
             />
           </div>
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <ScrollReveal>
             <div className="mx-auto max-w-2xl text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-300">
                 Everything in one place
@@ -335,9 +363,11 @@ export default function HomePage() {
               </p>
             </div>
 
+            </ScrollReveal>
             <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {features.map(feature => (
-                <Tilt key={feature.title} maxTilt={7} scale={1.02} className="h-full">
+              {features.map((feature, i) => (
+                <ScrollReveal key={feature.title} className="h-full" delay={i * 0.08}>
+                <Tilt maxTilt={7} scale={1.02} className="h-full">
                 <SpotlightCard
                   spotlightColor={feature.color}
                   intensity={0.35}
@@ -363,6 +393,7 @@ export default function HomePage() {
                   <p className="mt-2.5 text-[13px] leading-relaxed text-white/55">{feature.desc}</p>
                 </SpotlightCard>
                 </Tilt>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -377,6 +408,7 @@ export default function HomePage() {
                 'radial-gradient(ellipse 50% 60% at 50% 50%, rgba(124,58,237,0.14), transparent 70%)',
             }}
           />
+          <ScrollReveal>
           <div className="relative mx-auto max-w-5xl px-5 text-center sm:px-8">
             <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
               <Clock3 size={12} /> One workspace, every module
@@ -392,11 +424,13 @@ export default function HomePage() {
               <GlassIcons items={moduleIcons} size={compact ? 54 : 78} gap={compact ? 16 : 22} columns={7} theme="dark" labels="always" />
             </div>
           </div>
+          </ScrollReveal>
         </section>
 
         {/* ================= HOW IT WORKS ================= */}
         <section id="how-it-works" className="relative py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <ScrollReveal>
             <div className="text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/25 bg-fuchsia-500/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-fuchsia-300">
                 Up and running in minutes
@@ -404,10 +438,11 @@ export default function HomePage() {
               <h2 className="mt-5 text-[30px] font-black tracking-[-0.035em] sm:text-[44px]">How it works</h2>
             </div>
 
+            </ScrollReveal>
             <div className="relative mt-14 grid gap-6 md:grid-cols-3">
               <div className="pointer-events-none absolute left-[16%] right-[16%] top-11 hidden h-px bg-gradient-to-r from-transparent via-indigo-400/40 to-transparent md:block" />
               {steps.map((step, i) => (
-                <div key={step.number} className="relative"><Tilt maxTilt={5} scale={1.02}>
+                <div key={step.number} className="relative"><ScrollReveal className="h-full" delay={i * 0.1}><Tilt maxTilt={5} scale={1.02}>
                   <div className="flex items-center gap-4 md:flex-col md:items-start">
                     <span
                       className="relative z-10 grid h-[86px] w-[86px] shrink-0 place-items-center rounded-[26px] border border-white/15 shadow-[0_0_40px_rgba(79,70,229,0.2)]"
@@ -423,7 +458,7 @@ export default function HomePage() {
                     <h3 className="text-[17px] font-extrabold text-white">{step.title}</h3>
                     <p className="mt-2 text-[13px] leading-relaxed text-white/55">{step.desc}</p>
                   </div>
-                </Tilt></div>
+                </Tilt></ScrollReveal></div>
               ))}
             </div>
           </div>
@@ -445,6 +480,7 @@ export default function HomePage() {
             />)}
           </div>
           <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
+            <ScrollReveal>
             <Tilt maxTilt={4} scale={1.01} glare radius={32} className="mx-auto max-w-3xl"><div className="rounded-[32px] border border-white/12 bg-[#0b1026]/75 p-9 shadow-[0_30px_90px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:p-14">
               <span className="animate-float-y inline-flex h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-600 shadow-[0_0_30px_rgba(124,58,237,0.45)]">
                 <Sparkles size={22} />
@@ -479,6 +515,7 @@ export default function HomePage() {
                 </Link>
               </div>
             </div></Tilt>
+            </ScrollReveal>
           </div>
         </section>
 

@@ -1142,3 +1142,63 @@ html.light .landing-root [class*="bg-white"] {
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee { animation: none; }
 }
+
+/* ============================================================
+   60-30-10 COLOR RULE (site-wide)
+   60% dominant  : deep-space base  (#05070F) — page/backgrounds
+   30% secondary : raised surfaces  (#0C1125 / translucent white) — cards, panels, sidebar
+   10% accent    : violet -> fuchsia gradient — CTAs, active states, badges, hero orb
+   ============================================================ */
+:root {
+  --c60: #05070f;
+  --c30: #0c1125;
+  --c10a: #7c3aed;
+  --c10b: #d946ef;
+}
+
+/* ============================================================
+   MICRO-INTERACTIONS (press feedback, hover lift, focus glow)
+   ============================================================ */
+a, button { -webkit-tap-highlight-color: transparent; }
+
+button:not(:disabled) {
+  transition: transform .16s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+button:not(:disabled):active { transform: scale(.97); }
+
+input, select, textarea {
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.card-premium {
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+@media (hover: hover) {
+  .card-premium:hover {
+    transform: translateY(-3px);
+    border-color: rgba(167, 139, 250, .35);
+    box-shadow: 0 14px 34px -14px rgba(124, 58, 237, .35);
+  }
+}
+
+/* Sidebar / nav link press feedback */
+.side-link { transition: transform .16s ease, background-color .2s ease, color .2s ease; }
+.side-link:active { transform: scale(.97); }
+
+/* Notification dot pulse */
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: .75; }
+}
+.notification-dot { animation: dot-pulse 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  .side-link:active,
+  .card-premium:hover,
+  .notification-dot { transform: none; animation: none; }
+}
+
+/* Topbar mobile icon button press feedback */
+.mobile-icon-button { transition: transform .16s ease, background-color .2s ease; }
+.mobile-icon-button:active { transform: scale(.93); }

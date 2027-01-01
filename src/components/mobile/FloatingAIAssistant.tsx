@@ -14,8 +14,7 @@ import {
   MessageSquare,
   Search,
 } from 'lucide-react'
-import { db } from '@/lib/firebase'
-import { ref, onValue } from 'firebase/database'
+import { useStudents, useAttendance } from '@/lib/hooks'
 import { useSchool } from '@/contexts/SchoolContext'
 import RobotMascot from './RobotMascot'
 import { todayIST } from '@/lib/rtdb'
@@ -74,9 +73,9 @@ export default function FloatingAIAssistant() {
   const navigate = useNavigate()
   const { schoolId } = useSchool()
 
-  // Live data
-  const [students, setStudents] = useState<any[]>([])
-  const [attendance, setAttendance] = useState<Record<string, any>>({})
+  // Live data (shared RTDB hooks)
+  const students = useStudents(schoolId)
+  const attendance = useAttendance(schoolId)
 
   // Chat
   const [chatInput, setChatInput] = useState('')
@@ -221,22 +220,7 @@ export default function FloatingAIAssistant() {
   }, [reduceMotion, botControls, setEmotionTemp])
 
   // ---- Live data subscriptions ---------------------------------------------
-  useEffect(() => {
-    if (!schoolId) return
-    const unsubs: any[] = []
-    unsubs.push(
-      onValue(ref(db, `schools/${schoolId}/students`), (snap) => {
-        const v = snap.val() || {}
-        setStudents(Object.entries(v).map(([id, s]: any) => ({ id, ...s })))
-      }),
-    )
-    unsubs.push(
-      onValue(ref(db, `schools/${schoolId}/attendance`), (snap) => {
-        setAttendance(snap.val() || {})
-      }),
-    )
-    return () => unsubs.forEach((u) => u())
-  }, [schoolId])
+
 
   const todayRecords = useMemo(
     () => (Object.values(attendance[todayIST()] || {}) as any[]) || [],

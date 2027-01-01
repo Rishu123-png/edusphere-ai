@@ -5,12 +5,11 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSchool } from '@/contexts/SchoolContext'
 import { XAxis, YAxis, ResponsiveContainer, Tooltip, LineChart, Line, AreaChart, Area } from 'recharts'
-import { useEffect, useMemo, useState } from 'react'
-import { db } from '@/lib/firebase'
-import { ref, onValue } from 'firebase/database'
+import { useMemo, useState } from 'react'
+import { useStudents, useAttendance, useSchoolList } from '@/lib/hooks'
 import { aiDailySummary } from '@/lib/ai'
 import { todayIST } from '@/lib/rtdb'
-import { istNowParts } from '@/lib/attendance'
+import { istNowParts, flattenAttendanceDay } from '@/lib/attendance'
 import { Users, GraduationCap, CheckCircle2, Clock3, AlertTriangle, Sparkles, TrendingUp, Award, Activity, Camera, UserPlus, FilePenLine, MessageCircle, CalendarDays, BrainCircuit, ArrowUpRight, RotateCcw, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -22,6 +21,7 @@ import BlurText from '@/components/react-bits/BlurText'
 import CountUp from '@/components/react-bits/CountUp'
 import DotGrid from '@/components/react-bits/DotGrid'
 import Tilt from '@/components/landing/Tilt'
+import ScrollReveal from '@/components/ScrollReveal'
 import ShinyText from '@/components/react-bits/ShinyText'
 
 const dateKey = (daysAgo = 0) => new Date(Date.now() - daysAgo * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
@@ -30,56 +30,30 @@ const dayLabel = (daysAgo = 0) => new Date(Date.now() - daysAgo * 86400000).toLo
 export default function DashboardPage(){
   const { profile } = useAuth()
   const { school, schoolId } = useSchool()
-  const [students, setStudents] = useState<any[]>([])
-  const [teachers, setTeachers] = useState<any[]>([])
-  const [attendance, setAttendance] = useState<Record<string, Record<string, any>>>({})
-  const [todayHoliday, setTodayHoliday] = useState<any | null>(null)
   const [summaryTick, setSummaryTick] = useState(0)
-  const [events, setEvents] = useState<any[]>([])
 
   const isAdmin = profile?.role === 'school_admin' || profile?.role === 'super_admin'
 
-  useEffect(()=>{
-    const path = schoolId ? `schools/${schoolId}/students` : 'students'
-    const unsub = onValue(ref(db, path), snap=>{
-      const v = snap.val() || {}
-      setStudents(Object.entries(v).map(([id, s]:any)=>({ id, ...s })))
-    })
-    return ()=>unsub()
-  }, [schoolId])
+  const students = useStudents(schoolId)
+  const teachers = useSchoolList(isAdmin ? schoolId : null, 'teachers', (rows: any[]) =>
+    rows
+      .map((t: any) => ({ uid: t.uid || t.id, id: t.id, ...t }))
+      .filter((t: any) => t.role !== 'school_admin'),
+  )
+  const attendance = useAttendance(schoolId)
+  const events = useSchoolList(schoolId, 'events')
+  const todayHoliday = useMemo(
+    () => (events.find((e: any) => e?.type === 'holiday' && e?.date === todayIST()) as any) || null,
+    [events],
+  )
 
-  useEffect(()=>{
-    if(!isAdmin || !schoolId){ setTeachers([]); return }
-    const unsub = onValue(ref(db, `schools/${schoolId}/teachers`), snap=>{
-      const v = snap.val() || {}
-      const list = Object.entries(v)
-        .map(([id, t]:any)=>({ uid: t.uid || id, id, ...t }))
-        .filter((t:any)=> t.role !== 'school_admin')
-      setTeachers(list)
-    })
-    return ()=>unsub()
-  }, [schoolId, isAdmin])
 
-  useEffect(()=>{
-    if(!schoolId){ setAttendance({}); return }
-    const unsub = onValue(ref(db, `schools/${schoolId}/attendance`), snap=>{
-      setAttendance(snap.val() || {})
-    })
-    return ()=>unsub()
-  }, [schoolId])
 
-  useEffect(()=>{
-    if(!schoolId){ setTodayHoliday(null); setEvents([]); return }
-    const today = todayIST()
-    const unsub = onValue(ref(db, `schools/${schoolId}/events`), snap=>{
-      const v = snap.val() || {}
-      const list = Object.entries(v).map(([id,e]:any)=>({id, ...e}))
-      setEvents(list)
-      const holiday = list.find((e:any)=> e?.type === 'holiday' && e?.date === today) as any
-      setTodayHoliday(holiday || null)
-    })
-    return ()=>unsub()
-  }, [schoolId])
+
+
+
+
+
 
   const teachersWithPresence = useMemo(() => {
     return teachers.map((t: any) => {
@@ -100,26 +74,7 @@ export default function DashboardPage(){
   // ({classKey: {slotKey: {sid:rec}}}) shapes. For dashboard counts we de-dup per
   // student and treat "absent in any period after morning present" as present-with-bunking,
   // but top-line present/absent uses the worst status per student today.
-  const todayRecords = useMemo(()=>{
-    const day = attendance[todayIST()] || {}
-    const byStudent = new Map<string, any>()
-    const ingest = (rec: any) => {
-      if (!rec?.studentId) return
-      const prev = byStudent.get(rec.studentId)
-      const score = (s: string) => s === 'absent' ? 3 : s === 'late' ? 2 : s === 'present' ? 1 : 0
-      if (!prev || score(rec.status) > score(prev.status)) byStudent.set(rec.studentId, rec)
-    }
-    Object.values(day).forEach((node: any) => {
-      if (!node || typeof node !== 'object') return
-      if (node.studentId && node.status) { ingest(node); return }
-      Object.values(node).forEach((slotOrStudent: any) => {
-        if (!slotOrStudent || typeof slotOrStudent !== 'object') return
-        if (slotOrStudent.studentId && slotOrStudent.status) { ingest(slotOrStudent); return }
-        Object.values(slotOrStudent).forEach((rec: any) => ingest(rec))
-      })
-    })
-    return Array.from(byStudent.values())
-  }, [attendance])
+  const todayRecords = useMemo(() => flattenAttendanceDay(attendance[todayIST()] || {}), [attendance])
 
   const counts = useMemo(()=>{
     const presentRecords = todayRecords.filter((r:any)=>r.status === 'present')
@@ -340,6 +295,7 @@ export default function DashboardPage(){
         </div>
       </div>
 
+      <ScrollReveal>
       {/* ===== CHARTS ROW ===== */}
       <div className="grid lg:grid-cols-3 gap-4">
         {/* Attendance Trend Chart */}
@@ -396,8 +352,10 @@ export default function DashboardPage(){
           </CardContent>
         </div>
       </div>
+      </ScrollReveal>
 
-{/* ===== SECOND ROW ===== */}
+      <ScrollReveal>
+      {/* ===== SECOND ROW ===== */}
       <div className="grid lg:grid-cols-3 gap-4">
         {/* Trend line */}
         <div className="card-premium">
@@ -456,9 +414,11 @@ export default function DashboardPage(){
           </CardContent>
         </div>
       </div>
+      </ScrollReveal>
 
       {/* Teacher Live Status — ADMIN ONLY */}
       {isAdmin && (
+        <ScrollReveal>
         <div className="card-premium">
           <div className="flex items-center gap-2 px-5 pt-5">
             <h3 className="text-[14px] font-bold text-white">Teacher Live Status</h3>
@@ -485,8 +445,10 @@ export default function DashboardPage(){
             <p className="text-[11px] text-white/30 mt-3">Admin-only • Updates when teachers login (live Firebase presence)</p>
           </CardContent>
         </div>
+        </ScrollReveal>
       )}
      {/* Recent Activities + Quick Actions */}
+      <ScrollReveal>
       <div className="grid md:grid-cols-2 gap-4 pb-4">
         <div className="card-premium">
           <div className="px-5 pt-5">
@@ -517,6 +479,7 @@ export default function DashboardPage(){
           </CardContent>
         </div>
       </div>
+      </ScrollReveal>
     </div>
   )
 }

@@ -221,7 +221,7 @@ export default function OnboardingPage(){
     } finally { setLoading(false) }
   }
 
-  if(!user) return <div className="grid min-h-screen place-items-center bg-[#070a10] text-white">Please sign in first.</div>
+  if(!user) return <div className="grid min-h-[100dvh] place-items-center bg-[#070a10] text-white">Please sign in first.</div>
   const emailVerified = !!user.emailVerified
 
   return (
@@ -282,7 +282,7 @@ export default function OnboardingPage(){
                     <b className="text-cyan-200">Teachers</b> join with the school code. <b>Parents</b> don't need an account — reports, attendance and notices are sent to their <b>WhatsApp</b> directly.
                   </div>
                 </div>
-                <div className="py-2"><Label className="block text-center text-[9px] font-bold uppercase tracking-[.15em] text-slate-500">School invite code</Label><Input value={joinCode} onChange={event=>setJoinCode(event.target.value.toUpperCase())} placeholder="EDU-XXXXXX" className="onboarding-input mt-3 h-16 rounded-2xl text-center font-mono text-[19px] font-black uppercase tracking-[.18em]"/></div>
+                <div className="py-2"><Label className="block text-center text-[9px] font-bold uppercase tracking-[.15em] text-slate-500">School invite code</Label><Input value={joinCode} onChange={event=>setJoinCode(event.target.value.toUpperCase())} placeholder="EDU-XXXXXX" className="onboarding-input mt-3 h-16 rounded-2xl text-center font-mono text-base sm:text-[19px] font-black uppercase tracking-[.18em]"/></div>
                 
                 <Button variant="gradient" disabled={loading||!emailVerified} className="login-primary-button h-13 min-h-[52px] w-full rounded-full" onClick={joinSchool}>{loading?'Verifying invite…':<>Verify & Join <ArrowRight size={16} className="ml-2"/></>}</Button>
               </TabsContent>

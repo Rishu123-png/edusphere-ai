@@ -3,10 +3,10 @@ import { Button } from '@/components/ui/button'
 import { predictMarks, attendanceRisk, aiDailySummary, getStudentAIInsights, predictBunkRisk, getAIRiskScore, getPersonalizedSuggestions } from '@/lib/ai'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import ModuleArchitectureBanner from '@/components/ModuleArchitectureBanner'
 import { Brain, AlertTriangle, Sparkles, RotateCcw, ChevronRight, TrendingUp, ShieldCheck, Target, BookOpen, Zap, AlertCircle, Calendar, GraduationCap, CheckCircle } from 'lucide-react'
-import { db } from '@/lib/firebase'
-import { ref, onValue } from 'firebase/database'
+import { useStudents, useAttendance, useMarks } from '@/lib/hooks'
 import { useSchool } from '@/contexts/SchoolContext'
 import { todayIST } from '@/lib/rtdb'
 import { animate, stagger } from 'animejs'
@@ -14,9 +14,9 @@ import NeonGauge from '@/components/mobile/NeonGauge'
 
 export default function AIPage(){
   const { schoolId } = useSchool()
-  const [students, setStudents] = useState<any[]>([])
-  const [attendance, setAttendance] = useState<Record<string, any>>({})
-  const [marksData, setMarksData] = useState<Record<string, any>>({})
+  const students = useStudents(schoolId)
+  const attendance = useAttendance(schoolId)
+  const marksData = useMarks(schoolId)
   const [tick, setTick] = useState(0)
 
   // Student specific selection
@@ -25,30 +25,11 @@ export default function AIPage(){
 
   const studentDetailRef = useRef<HTMLDivElement>(null)
 
-  useEffect(()=>{
-    if(!schoolId){ setStudents([]); return }
-    const unsub = onValue(ref(db, `schools/${schoolId}/students`), snap=>{
-      const v = snap.val() || {}
-      setStudents(Object.entries(v).map(([id,s]:any)=>({id, ...s})))
-    })
-    return ()=>unsub()
-  }, [schoolId])
 
-  useEffect(()=>{
-    if(!schoolId){ setAttendance({}); return }
-    const unsub = onValue(ref(db, `schools/${schoolId}/attendance`), snap=>{
-      setAttendance(snap.val() || {})
-    })
-    return ()=>unsub()
-  }, [schoolId])
 
-  useEffect(()=>{
-    if(!schoolId){ setMarksData({}); return }
-    const unsub = onValue(ref(db, `schools/${schoolId}/marks`), snap=>{
-      setMarksData(snap.val() || {})
-    })
-    return ()=>unsub()
-  }, [schoolId])
+
+
+
 
   const todayRecords = useMemo(()=> Object.values(attendance[todayIST()] || {}) as any[], [attendance])
   const present = todayRecords.filter((r:any)=>r.status==='present' || r.status==='late').length
@@ -171,6 +152,7 @@ export default function AIPage(){
     <ModuleArchitectureBanner />
 
     {/* School-Wide Bunk & Risk Spotlight Banner */}
+<ScrollReveal>
     {schoolBunkSpotlight && (
       <Card className="rounded-[26px] overflow-hidden border border-amber-400/30 bg-gradient-to-r from-[#1b1408] via-[#241a0d] to-[#1a140b] text-white p-4 md:p-5 shadow-lg">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -197,8 +179,10 @@ export default function AIPage(){
         </div>
       </Card>
     )}
+</ScrollReveal>
 
     {/* Class & Student Dropdown Selector for personalized insights */}
+<ScrollReveal>
     <Card className="rounded-[26px] border border-indigo-100 dark:border-indigo-900/30 overflow-hidden bg-white dark:bg-zinc-900/90 shadow-sm">
       <div className="p-4 bg-gradient-to-r from-indigo-50/70 to-violet-50/50 dark:from-indigo-950/20 dark:to-zinc-900/40 border-b border-indigo-100/40 dark:border-indigo-950/30 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -213,7 +197,7 @@ export default function AIPage(){
           <select 
             value={selectedClass} 
             onChange={e => { setSelectedClass(e.target.value); setSelectedStudentId(''); }}
-            className="w-full h-12 rounded-full px-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[13px] font-bold focus:ring-2 focus:ring-indigo-500 outline-none transition"
+            className="w-full h-12 rounded-full px-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-base sm:text-[13px] font-bold focus:ring-2 focus:ring-indigo-500 outline-none transition"
           >
             <option value="">-- Choose Class --</option>
             {classOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -225,7 +209,7 @@ export default function AIPage(){
             value={selectedStudentId} 
             disabled={!selectedClass}
             onChange={e => setSelectedStudentId(e.target.value)}
-            className="w-full h-12 rounded-full px-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[13px] font-bold focus:ring-2 focus:ring-indigo-500 outline-none transition disabled:opacity-50"
+            className="w-full h-12 rounded-full px-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-base sm:text-[13px] font-bold focus:ring-2 focus:ring-indigo-500 outline-none transition disabled:opacity-50"
           >
             <option value="">-- Choose Student --</option>
             {classStudents.map((s:any) => <option key={s.id} value={s.id}>{s.name} (Roll #{s.rollNumber || 'N/A'})</option>)}
@@ -233,8 +217,10 @@ export default function AIPage(){
         </div>
       </CardContent>
     </Card>
+</ScrollReveal>
 
     {/* PERSOANLIZED STUDENT AI DISPLAY */}
+<ScrollReveal>
     {selectedStudentId && selectedStudent && studentAIResult ? (
       <div ref={studentDetailRef} className="space-y-4">
         {/* FIX: `p-4.5` is not a valid Tailwind class — it silently did nothing */}
@@ -377,8 +363,10 @@ export default function AIPage(){
         Computing 360° predictive intelligence for selected student...
       </Card>
     ) : null}
+</ScrollReveal>
 
     {/* OVERALL SCHOOL AI COGNITIVE STATISTICS OVERVIEW */}
+<ScrollReveal>
     <div className="grid lg:grid-cols-3 gap-3.5">
       <Card className="rounded-[26px] overflow-hidden border border-indigo-100 dark:border-indigo-900/30">
         <div className="h-1.5 w-full bg-gradient-to-r from-indigo-600 to-violet-600" />
@@ -435,8 +423,10 @@ export default function AIPage(){
         </CardContent>
       </Card>
     </div>
+</ScrollReveal>
 
     {/* AI DAILY SUMMARY */}
+<ScrollReveal>
     <Card className="rounded-[26px] border border-slate-200 dark:border-zinc-800 shadow-sm">
       <div className="flex items-center justify-between pr-5 pt-5 px-5">
         <CardTitle className="flex items-center gap-2 p-0 text-[16px] font-black"><Sparkles size={18} className="text-cyan-500"/> AI Daily Campus Summary & Neural Log</CardTitle>
@@ -453,5 +443,6 @@ export default function AIPage(){
         </div>
       </CardContent>
     </Card>
+</ScrollReveal>
   </div>
 }

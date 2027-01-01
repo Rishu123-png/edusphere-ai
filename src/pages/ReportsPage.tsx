@@ -1,9 +1,10 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, type ReactNode } from 'react'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { toast } from 'sonner'
 import PageHeader from '@/components/mobile/PageHeader'
+import ScrollReveal from '@/components/ScrollReveal'
 import ModuleArchitectureBanner from '@/components/ModuleArchitectureBanner'
 import { FileDown, BarChart3, Download, Sparkles, Calendar, TrendingUp, CheckCircle2, AlertTriangle, FileSpreadsheet, Printer } from 'lucide-react'
 import { db } from '@/lib/firebase'
@@ -12,6 +13,28 @@ import { useSchool } from '@/contexts/SchoolContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts'
 import { aiDailySummary } from '@/lib/ai'
+
+function RateBadge({ rate }: { rate: number }) {
+  return (
+    <span className={`px-2.5 py-0.5 rounded-full text-xs ${rate >= 75 ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}`}>
+      {rate}%
+    </span>
+  )
+}
+
+function ReportCard({ title, exporting, onExport, children }: { title: string; exporting: boolean; onExport: () => void; children: ReactNode }) {
+  return (
+    <Card className="rounded-[26px] overflow-hidden border border-slate-200 dark:border-zinc-800 shadow-sm">
+      <div className="p-4 bg-slate-50 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+        <div className="font-extrabold text-[15px] flex items-center gap-2">{title}</div>
+        <Button size="sm" variant="outline" className="rounded-full h-8 text-xs font-bold" onClick={onExport} disabled={exporting}>
+          <FileDown size={13} className="mr-1" /> PDF Export
+        </Button>
+      </div>
+      <CardContent className="p-0">{children}</CardContent>
+    </Card>
+  )
+}
 
 export default function ReportsPage() {
   const { schoolId, school } = useSchool()
@@ -224,6 +247,7 @@ export default function ReportsPage() {
       <ModuleArchitectureBanner />
 
       {/* Quick One-Click Action Cards */}
+<ScrollReveal>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="p-4 rounded-[24px] bg-gradient-to-br from-indigo-600 to-violet-600 text-white cursor-pointer hover:scale-[1.02] transition shadow-md" onClick={() => generatePDFReport('Comprehensive')}>
           <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center mb-2"><FileDown size={20}/></div>
@@ -246,6 +270,7 @@ export default function ReportsPage() {
           <div className="text-[11px] text-amber-100 mt-0.5">Print neural brief</div>
         </Card>
       </div>
+</ScrollReveal>
 
       <Tabs value={reportTab} onValueChange={(val: any) => setReportTab(val)} className="w-full">
         <TabsList className="h-12 max-w-full overflow-x-auto scrollbar-hide rounded-full bg-slate-100 dark:bg-zinc-800 p-1 flex gap-1">
@@ -264,16 +289,10 @@ export default function ReportsPage() {
         </TabsList>
 
         {/* TAB 1: WEEKLY REPORT */}
+<ScrollReveal>
         <TabsContent value="weekly" className="mt-4 space-y-4">
-          <Card className="rounded-[26px] overflow-hidden border border-slate-200 dark:border-zinc-800 shadow-sm">
-            <div className="p-4 bg-slate-50 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <div className="font-extrabold text-[15px] flex items-center gap-2">📅 7-Day Weekly Attendance Breakdown</div>
-              <Button size="sm" variant="outline" className="rounded-full h-8 text-xs font-bold" onClick={() => generatePDFReport('Weekly')} disabled={exportingPdf}>
-                <FileDown size={13} className="mr-1"/> PDF Export
-              </Button>
-            </div>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
+          <ReportCard title="7-Day Weekly Attendance Breakdown" exporting={exportingPdf} onExport={() => generatePDFReport('Weekly')}>
+            <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-100/60 dark:bg-zinc-800/50 text-[11px] uppercase tracking-wider font-bold text-muted-foreground border-b">
                     <tr>
@@ -292,30 +311,22 @@ export default function ReportsPage() {
                         <td className="p-3.5 text-center font-bold text-amber-600 dark:text-amber-400">{row.late}</td>
                         <td className="p-3.5 text-center font-bold text-rose-600 dark:text-rose-400">{row.absent}</td>
                         <td className="p-3.5 pr-5 text-right font-black">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs ${row.rate >= 75 ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}`}>
-                            {row.rate}%
-                          </span>
+                          <RateBadge rate={row.rate} />
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </CardContent>
-          </Card>
+          </ReportCard>
         </TabsContent>
+</ScrollReveal>
 
         {/* TAB 2: MONTHLY REPORT */}
+<ScrollReveal>
         <TabsContent value="monthly" className="mt-4 space-y-4">
-          <Card className="rounded-[26px] overflow-hidden border border-slate-200 dark:border-zinc-800 shadow-sm">
-            <div className="p-4 bg-slate-50 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <div className="font-extrabold text-[15px] flex items-center gap-2">📆 30-Day Monthly Attendance Trend Analytics</div>
-              <Button size="sm" variant="outline" className="rounded-full h-8 text-xs font-bold" onClick={() => generatePDFReport('Monthly')} disabled={exportingPdf}>
-                <FileDown size={13} className="mr-1"/> PDF Export
-              </Button>
-            </div>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
+          <ReportCard title="30-Day Monthly Attendance Trend Analytics" exporting={exportingPdf} onExport={() => generatePDFReport('Monthly')}>
+            <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-100/60 dark:bg-zinc-800/50 text-[11px] uppercase tracking-wider font-bold text-muted-foreground border-b">
                     <tr>
@@ -332,20 +343,19 @@ export default function ReportsPage() {
                         <td className="p-3.5 text-center font-bold text-emerald-600 dark:text-emerald-400">{row.present}</td>
                         <td className="p-3.5 text-center font-bold text-rose-600 dark:text-rose-400">{row.absent}</td>
                         <td className="p-3.5 pr-5 text-right font-black">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs ${row.rate >= 75 ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}`}>
-                            {row.rate}%
-                          </span>
+                          <RateBadge rate={row.rate} />
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </CardContent>
-          </Card>
+          </ReportCard>
         </TabsContent>
+</ScrollReveal>
 
         {/* TAB 3: ATTENDANCE GRAPH */}
+<ScrollReveal>
         <TabsContent value="graph" className="mt-4 space-y-4">
           <Card className="rounded-[26px] p-5 border border-slate-200 dark:border-zinc-800 space-y-4 shadow-sm">
             <div className="flex items-center justify-between flex-wrap gap-2">
@@ -375,7 +385,9 @@ export default function ReportsPage() {
             </div>
           </Card>
         </TabsContent>
+</ScrollReveal>
 {/* TAB 4: AI SUMMARY */}
+<ScrollReveal>
         <TabsContent value="summary" className="mt-4 space-y-4">
           <Card className="rounded-[26px] p-6 border border-slate-200 dark:border-zinc-800 space-y-4 bg-gradient-to-br from-white to-slate-50 dark:from-zinc-900 dark:to-zinc-900/60 shadow-sm">
             <div className="flex items-center justify-between">
@@ -399,6 +411,7 @@ export default function ReportsPage() {
             </div>
           </Card>
         </TabsContent>
+</ScrollReveal>
       </Tabs>
     </div>
   )

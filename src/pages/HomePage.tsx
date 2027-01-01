@@ -545,7 +545,7 @@ export default function HomePage() {
             </div>
             <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/[0.06] pt-6 text-[11px] text-white/35 sm:flex-row">
               <span>© {new Date().getFullYear()} EduSphere AI. All rights reserved.</span>
-              <span>Animations powered by React Bits • Firebase secured</span>
+              <span>Animations powered by React Bits • Firebase secured • Buid By Rishu Jaswar</span>
             </div>
           </div>
         </footer>

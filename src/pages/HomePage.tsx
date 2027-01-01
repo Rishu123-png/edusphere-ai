@@ -16,6 +16,7 @@ import {
   Users,
   WifiOff,
   Zap,
+  Github,
 } from 'lucide-react'
 import Aurora from '@/components/react-bits/Aurora'
 import BlurText from '@/components/react-bits/BlurText'
@@ -545,7 +546,20 @@ export default function HomePage() {
             </div>
             <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/[0.06] pt-6 text-[11px] text-white/35 sm:flex-row">
               <span>© {new Date().getFullYear()} EduSphere AI. All rights reserved.</span>
-              <span>Animations powered by React Bits • Firebase secured • Buid By Rishu Jaswar</span>
+              <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span>Animations powered by React Bits • Firebase secured</span>
+                <a
+                  href="https://github.com/Rishu123-png"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="GitHub — Rishu Jaswar"
+                  aria-label="Built by Rishu Jaswar — GitHub profile"
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] cursor-pointer px-3.5 py-1.5 text-[11px] font-semibold text-white/75 transition-all hover:border-violet-400/50 hover:bg-violet-500/10 hover:text-white"
+                >
+                  <Github size={13} className="text-violet-300 transition-transform group-hover:scale-110" />
+                  Built by Rishu Jaswar
+                </a>
+              </span>
             </div>
           </div>
         </footer>
